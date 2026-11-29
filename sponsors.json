@@ -61,7 +61,7 @@
       "start": 29.65,
       "fadeIn": 1.3,
       "fadeOutStart": 42.75,
-      "fadeOut": 1.0,
+      "fadeOut": 1,
       "glowColor": "#ffdf1a",
       "glowSecondary": "#b88a00",
       "names": [
