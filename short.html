@@ -614,7 +614,56 @@
         });
       });
 
-      return rendered;
+      return { items: rendered, galaxy: galaxyLobes };
+    }
+
+    function lerpRgb(a, b, t) {
+      return [
+        Math.round(a[0] + (b[0] - a[0]) * t),
+        Math.round(a[1] + (b[1] - a[1]) * t),
+        Math.round(a[2] + (b[2] - a[2]) * t)
+      ];
+    }
+
+    function updateGalaxy(galaxy, elapsed) {
+      if (!galaxy || !galaxy.tiers.length) return;
+      const gFade = 1.0;
+      const gOp = computeOpacity(elapsed, {
+        start: galaxy.start,
+        fadeIn: gFade,
+        fadeOutStart: Math.max(galaxy.start + gFade, galaxy.end - gFade),
+        fadeOut: gFade
+      });
+      galaxy.wrap.style.opacity = gOp.toFixed(4);
+      if (gOp <= 0.001) return;
+
+      const tiers = galaxy.tiers;
+      let c1 = tiers[0].rgb1;
+      let c2 = tiers[0].rgb2;
+      const morphHalf = 0.85;
+
+      for (let i = 0; i < tiers.length; i++) {
+        if (elapsed >= tiers[i].start) {
+          c1 = tiers[i].rgb1;
+          c2 = tiers[i].rgb2;
+        }
+        if (i < tiers.length - 1) {
+          const boundary = (tiers[i].end + tiers[i + 1].start) / 2;
+          if (elapsed >= boundary - morphHalf && elapsed <= boundary + morphHalf) {
+            const frac = easeCosine((elapsed - (boundary - morphHalf)) / (morphHalf * 2));
+            c1 = lerpRgb(tiers[i].rgb1, tiers[i + 1].rgb1, frac);
+            c2 = lerpRgb(tiers[i].rgb2, tiers[i + 1].rgb2, frac);
+            break;
+          }
+        }
+      }
+
+      const s1 = `${c1[0]}, ${c1[1]}, ${c1[2]}`;
+      const s2 = `${c2[0]}, ${c2[1]}, ${c2[2]}`;
+      galaxy.core.style.background = `radial-gradient(ellipse at center, rgba(${s1}, 0.44) 0%, rgba(${s2}, 0.22) 55%, rgba(${s2}, 0) 85%)`;
+      galaxy.arm1.style.background = `radial-gradient(ellipse at 35% 45%, rgba(${s1}, 0.34) 0%, rgba(${s2}, 0.14) 55%, rgba(${s2}, 0) 80%)`;
+      galaxy.arm2.style.background = `radial-gradient(ellipse at 65% 55%, rgba(${s2}, 0.34) 0%, rgba(${s1}, 0.14) 55%, rgba(${s1}, 0) 80%)`;
+      galaxy.arm3.style.background = `radial-gradient(ellipse at center, rgba(${s1}, 0.24) 0%, rgba(${s2}, 0) 75%)`;
     }
 
     function easeCosine(x) {
