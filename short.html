@@ -64,28 +64,69 @@
       pointer-events: none;
     }
 
-    @keyframes auraPulse {
-      0%, 100% {
-        opacity: 0.76;
-        transform: scale(0.97);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.04);
-      }
+    @keyframes galaxySpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
 
-    /* Широкий насыщенный медленно пульсирующий ореол почти до краёв кадра */
-    .short-aura {
+    @keyframes auraPulse {
+      0%, 100% { opacity: 0.78; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* Единая бесшовная галактическая подсветка: вращается и пульсирует без перерывов */
+    #galaxy-wrap {
       position: absolute;
-      left: 1%;
-      right: 1%;
-      top: 190px;
-      height: 700px;
+      left: 0;
+      right: 0;
+      top: 150px;
+      height: 780px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    #galaxy-pulse {
+      width: 1760px;
+      height: 740px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: auraPulse 4.8s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    #galaxy-spin {
+      position: relative;
+      width: 1680px;
+      height: 720px;
+      animation: galaxySpin 26s linear infinite;
+      will-change: transform;
+      filter: blur(42px);
+    }
+
+    .galaxy-lobe {
+      position: absolute;
       border-radius: 50%;
       pointer-events: none;
-      animation: auraPulse 4.6s ease-in-out infinite;
-      will-change: transform, opacity;
+    }
+    .galaxy-core {
+      left: 12%; right: 12%; top: 14%; bottom: 14%;
+    }
+    .galaxy-arm-1 {
+      left: 2%; right: 28%; top: 4%; bottom: 32%;
+      transform: rotate(-16deg);
+    }
+    .galaxy-arm-2 {
+      left: 28%; right: 2%; top: 32%; bottom: 4%;
+      transform: rotate(-16deg);
+    }
+    .galaxy-arm-3 {
+      left: 22%; right: 22%; top: 0%; bottom: 0%;
+      transform: rotate(24deg);
     }
 
     /* Подпись тира над колонками (Story Regular, по центру) */
@@ -358,23 +399,27 @@
     const debugHud = document.getElementById('debug-hud');
     if (isDebug) debugHud.style.display = 'block';
 
-    // Широкие мягкие ореолы в цвет тира (на прозрачном фоне)
+    // Цвета галактической подсветки и подписей для каждого тира
     const SHORT_THEMES = {
       multuristy: {
         subtitleColor: '#48f2ff',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 195, 255, 0.45) 0%, rgba(0, 130, 255, 0.24) 55%, rgba(0, 0, 0, 0) 92%)'
+        rgb1: [0, 195, 255],
+        rgb2: [30, 105, 255]
       },
       multiplex: {
         subtitleColor: '#eef55e',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 0, 0.41) 0%, rgba(235, 190, 0, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
+        rgb1: [255, 220, 0],
+        rgb2: [240, 155, 0]
       },
       multprivet: {
         subtitleColor: '#60ff8a',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 245, 95, 0.39) 0%, rgba(0, 195, 70, 0.20) 55%, rgba(0, 0, 0, 0) 92%)'
+        rgb1: [0, 245, 105],
+        rgb2: [0, 175, 130]
       },
       japan: {
         subtitleColor: '#cc5aaf',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 30, 160, 0.42) 0%, rgba(210, 15, 130, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
+        rgb1: [255, 30, 160],
+        rgb2: [185, 25, 210]
       }
     };
 
@@ -413,65 +458,130 @@
       const s = data.settings || {};
       const rowsPerCol = Math.max(1, Number(s.shortRowsPerCol || s.rowsPerCol) || 10);
       const maxPerPage = rowsPerCol * 3;
-      const rawScreens = [];
+
+      // Сначала собираем все страницы с привязкой к тиру
+      const tierGroups = [];
+      const allPages = [];
 
       (data.blocks || []).forEach((block) => {
         const pages = splitIntoPages(block.names, maxPerPage);
+        if (!pages.length) return;
         const theme = SHORT_THEMES[block.id] || {
           subtitleColor: block.captionColor || '#ffffff',
-          aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(120, 160, 255, 0.24) 0%, rgba(0, 0, 0, 0) 92%)'
+          aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(120, 160, 255, 0.36) 0%, rgba(0, 0, 0, 0) 92%)'
         };
-        pages.forEach((pageNames) => {
-          rawScreens.push({
-            title: block.title,
-            caption: block.caption || block.title,
-            theme,
+        const group = {
+          title: block.title,
+          caption: block.caption || block.title,
+          theme,
+          pageIndices: []
+        };
+        pages.forEach((pageNames, pIdx) => {
+          const idx = allPages.length;
+          group.pageIndices.push(idx);
+          allPages.push({
+            title: pages.length > 1 ? `${block.title} (${pIdx + 1}/${pages.length})` : block.title,
             names: pageNames,
             weight: Math.max(1, pageNames.length)
           });
         });
+        tierGroups.push(group);
       });
 
-      const totalScreens = rawScreens.length;
-      if (totalScreens === 0) return [];
+      const totalScreens = allPages.length;
+      if (totalScreens === 0) return { items: [], galaxy: null };
 
-      // Динамически распределяем время пропорционально числу спонсоров на каждом экране
+      // Динамически распределяем окно [windowStart .. windowEnd] пропорционально числу спонсоров
       const totalDur = Math.max(2, windowEnd - windowStart);
-      const gap = totalScreens > 1 ? Math.min(0.18, (totalDur / totalScreens) * 0.10) : 0;
+      const gap = totalScreens > 1 ? Math.min(0.14, (totalDur / totalScreens) * 0.08) : 0;
       const usableDur = totalDur - gap * (totalScreens - 1);
-      const totalWeight = rawScreens.reduce((sum, s) => sum + s.weight, 0);
+      const totalWeight = allPages.reduce((sum, p) => sum + p.weight, 0);
+
+      let cursor = windowStart;
+      allPages.forEach((pg) => {
+        const slot = usableDur * (pg.weight / totalWeight);
+        pg.start = cursor;
+        pg.end = cursor + slot;
+        pg.slot = slot;
+        cursor = pg.end + gap;
+      });
 
       const rendered = [];
-      let cursor = windowStart;
 
-      rawScreens.forEach((scr) => {
-        const slot = usableDur * (scr.weight / totalWeight);
-        const start = cursor;
-        const end = start + slot;
-        cursor = end + gap;
+      // 0) Единая бесшовная галактическая подсветка на всё окно титров (не гаснет между тирами!)
+      const galaxyWrap = document.createElement('div');
+      galaxyWrap.id = 'galaxy-wrap';
+      galaxyWrap.innerHTML = `
+        <div id="galaxy-pulse">
+          <div id="galaxy-spin">
+            <div class="galaxy-lobe galaxy-core"></div>
+            <div class="galaxy-lobe galaxy-arm-1"></div>
+            <div class="galaxy-lobe galaxy-arm-2"></div>
+            <div class="galaxy-lobe galaxy-arm-3"></div>
+          </div>
+        </div>`;
+      stage.appendChild(galaxyWrap);
 
-        const fadeIn = Math.min(0.45, slot * 0.20);
-        const fadeOut = Math.min(0.45, slot * 0.20);
-        const fadeOutStart = Math.max(start + fadeIn, end - fadeOut);
+      const galaxyLobes = {
+        wrap: galaxyWrap,
+        core: galaxyWrap.querySelector('.galaxy-core'),
+        arm1: galaxyWrap.querySelector('.galaxy-arm-1'),
+        arm2: galaxyWrap.querySelector('.galaxy-arm-2'),
+        arm3: galaxyWrap.querySelector('.galaxy-arm-3'),
+        start: allPages[0].start,
+        end: allPages[allPages.length - 1].end,
+        tiers: []
+      };
 
-        const el = document.createElement('div');
-        el.className = 'short-screen';
+      // 1) Бесшовная подпись на каждый тир + расписание цветов галактики
+      tierGroups.forEach((group) => {
+        const firstPg = allPages[group.pageIndices[0]];
+        const lastPg = allPages[group.pageIndices[group.pageIndices.length - 1]];
+        const tStart = firstPg.start;
+        const tEnd = lastPg.end;
+        const tDur = tEnd - tStart;
+        const tFadeIn = Math.min(0.85, tDur * 0.25);
+        const tFadeOut = Math.min(0.85, tDur * 0.25);
 
-        const aura = document.createElement('div');
-        aura.className = 'short-aura';
-        aura.style.background = scr.theme.aura;
-        el.appendChild(aura);
+        galaxyLobes.tiers.push({
+          start: tStart,
+          end: tEnd,
+          rgb1: group.theme.rgb1 || [120, 160, 255],
+          rgb2: group.theme.rgb2 || [80, 110, 240]
+        });
 
+        const subLayer = document.createElement('div');
+        subLayer.className = 'short-screen';
         const sub = document.createElement('div');
         sub.className = 'short-subtitle';
-        sub.textContent = scr.caption;
-        sub.style.color = scr.theme.subtitleColor;
-        el.appendChild(sub);
+        sub.textContent = group.caption;
+        sub.style.color = group.theme.subtitleColor;
+        subLayer.appendChild(sub);
 
-        const cols = splitIntoThreeColumns(scr.names);
-        const fontSize = 30;
-        const lineHeight = 48;
+        stage.appendChild(subLayer);
+        rendered.push({
+          el: subLayer,
+          isBackdrop: true,
+          title: group.title,
+          count: 0,
+          start: tStart,
+          fadeIn: tFadeIn,
+          fadeOutStart: Math.max(tStart + tFadeIn, tEnd - tFadeOut),
+          fadeOut: tFadeOut,
+          slot: tDur
+        });
+      });
 
+      // 2) Слои страниц с 3 колонками имён (плавный fade-in / fade-out)
+      allPages.forEach((pg) => {
+        const fadeIn = Math.min(0.80, pg.slot * 0.32);
+        const fadeOut = Math.min(0.80, pg.slot * 0.32);
+        const fadeOutStart = Math.max(pg.start + fadeIn, pg.end - fadeOut);
+
+        const pageLayer = document.createElement('div');
+        pageLayer.className = 'short-screen';
+
+        const cols = splitIntoThreeColumns(pg.names);
         const grid = document.createElement('div');
         grid.className = 'short-grid';
 
@@ -482,26 +592,41 @@
             const item = document.createElement('div');
             item.className = 'short-name';
             item.textContent = name;
-            item.style.fontSize = fontSize + 'px';
-            item.style.lineHeight = lineHeight + 'px';
+            item.style.fontSize = '30px';
+            item.style.lineHeight = '48px';
             colEl.appendChild(item);
           });
           grid.appendChild(colEl);
         });
 
-        el.appendChild(grid);
-        stage.appendChild(el);
-        rendered.push({ el, title: scr.title, count: scr.names.length, start, fadeIn, fadeOutStart, fadeOut, slot });
+        pageLayer.appendChild(grid);
+        stage.appendChild(pageLayer);
+        rendered.push({
+          el: pageLayer,
+          isBackdrop: false,
+          title: pg.title,
+          count: pg.names.length,
+          start: pg.start,
+          fadeIn,
+          fadeOutStart,
+          fadeOut,
+          slot: pg.slot
+        });
       });
 
       return rendered;
     }
 
+    function easeCosine(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return 0.5 - 0.5 * Math.cos(Math.PI * c);
+    }
+
     function computeOpacity(t, item) {
       if (t < item.start || t > item.fadeOutStart + item.fadeOut) return 0;
-      if (t < item.start + item.fadeIn) return (t - item.start) / item.fadeIn;
+      if (t < item.start + item.fadeIn) return easeCosine((t - item.start) / item.fadeIn);
       if (t <= item.fadeOutStart) return 1;
-      return Math.max(0, 1 - (t - item.fadeOutStart) / item.fadeOut);
+      return easeCosine(1 - (t - item.fadeOutStart) / item.fadeOut);
     }
 
     async function loadSponsors() {
@@ -517,7 +642,9 @@
 
     async function init() {
       const data = await loadSponsors();
-      const items = renderShortScreens(data);
+      const res = renderShortScreens(data);
+      const items = res.items || [];
+      const galaxy = res.galaxy || null;
 
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
@@ -530,11 +657,13 @@
           ? (isPaused ? jumpTime : jumpTime + (now - startedAt) / 1000)
           : (now - startedAt) / 1000 + timeOffset;
 
+        updateGalaxy(galaxy, elapsed);
+
         let activeLabel = '—';
         for (const item of items) {
           const op = computeOpacity(elapsed, item);
           item.el.style.opacity = op.toFixed(4);
-          if (op > 0.01) activeLabel = `${item.title} (${item.count} чел., ${item.slot.toFixed(1)}с)`;
+          if (!item.isBackdrop && op > 0.01) activeLabel = `${item.title} (${item.count} чел., ${item.slot.toFixed(1)}с)`;
         }
 
         if (isDebug) {
