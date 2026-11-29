@@ -235,17 +235,50 @@
     .status-bar.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
     .status-bar.info { display: block; background: rgba(108, 92, 231, 0.16); border: 1px solid rgba(108, 92, 231, 0.45); color: #c4b5fd; }
 
-    /* Предпросмотр 16:9 */
+    /* Предпросмотр 16:9 — два блока по 600px рядом по горизонтали */
+    .previews-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .preview-card-600 {
+      width: 450px;
+      max-width: 100%;
+      margin-bottom: 0;
+    }
     .preview-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 12px;
+      align-items: center;
     }
     .preview-tab.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
+    }
+    .color-swatch-btn {
+      width: 56px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
+      opacity: 0.72;
+      padding: 0;
+    }
+    .color-swatch-btn:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+    .color-swatch-btn.active {
+      opacity: 1;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 12px currentColor;
     }
 
     .preview-frame {
@@ -307,6 +340,38 @@
       font-family: 'Story Regular', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
       color: #ffffff;
       white-space: nowrap;
+    }
+
+    /* Предпросмотр короткого эндинга (short.html) */
+    .short-preview-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080052;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .short-preview-aura {
+      position: absolute;
+      left: 1%; right: 1%; top: 190px; height: 700px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .short-preview-sub {
+      position: absolute;
+      left: 80px; right: 80px; top: 276px;
+      text-align: center;
+      font-family: 'Story Regular', sans-serif;
+      font-size: 31px;
+      line-height: 1.2;
+    }
+    .short-preview-grid {
+      position: absolute;
+      left: 140px; right: 140px; top: 348px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 40px;
     }
 
     .import-grid {
@@ -597,24 +662,41 @@
     <!-- 4 блока спонсоров -->
     <section class="blocks-grid" id="blocks-container"></section>
 
-    <!-- Живой предпросмотр -->
-    <section class="card">
-      <div class="card-title">
-        <span>Предпросмотр в 1920×1080 (со шрифтом Story Regular и свечением)</span>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <label for="max-per-page" style="margin:0; font-size:12px;">Макс. имён на экране:</label>
-          <input type="number" id="max-per-page" min="12" max="60" step="3" value="36" style="width:74px; padding:4px 8px; font-size:13px;" />
+    <!-- Два предпросмотра по 600px рядом по горизонтали -->
+    <div class="previews-row">
+      <section class="card preview-card-600">
+        <div class="card-title">
+          <span>Длинный эндинг (index.html)</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label for="rows-per-col" style="margin:0; font-size:12px;">Строк в столбце:</label>
+            <input type="number" id="rows-per-col" min="6" max="12" step="1" value="10" style="width:60px; padding:4px 8px; font-size:12px;" />
+          </div>
         </div>
-      </div>
-      <div class="preview-tabs" id="preview-tabs"></div>
-      <div class="preview-tabs" id="preview-pages" style="margin-top:-4px;"></div>
-      <div class="preview-frame" id="preview-frame">
-        <div class="preview-stage" id="preview-stage">
-          <div class="preview-grid" id="preview-grid"></div>
-          <div class="preview-bar" id="preview-bar"></div>
+        <div class="preview-tabs" id="preview-tabs"></div>
+        <div class="preview-tabs" id="preview-pages" style="margin-top:-4px;"></div>
+        <div class="preview-frame" id="preview-frame">
+          <div class="preview-stage" id="preview-stage">
+            <div class="preview-grid" id="preview-grid"></div>
+            <div class="preview-bar" id="preview-bar"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section class="card preview-card-600">
+        <div class="card-title">
+          <span>Короткий эндинг (short.html)</span>
+          <span class="block-meta" id="short-preview-meta"></span>
+        </div>
+        <div class="preview-tabs" id="short-preview-tabs"></div>
+        <div class="short-preview-frame" id="short-preview-frame">
+          <div class="preview-stage" id="short-preview-stage">
+            <div class="short-preview-aura" id="short-preview-aura"></div>
+            <div class="short-preview-sub" id="short-preview-sub"></div>
+            <div class="short-preview-grid" id="short-preview-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -625,9 +707,8 @@
     "baseFontSize": 34,
     "baseLineHeight": 61,
     "topPadding": 170,
-    "maxAreaHeight": 740,
     "columns": 3,
-    "maxPerPage": 36
+    "rowsPerCol": 10
   },
   "blocks": [
     {
@@ -812,8 +893,11 @@
     let activePreviewIdx = 0;
     let activePreviewPage = 0;
 
+    function getRowsPerCol() {
+      return Math.max(6, Math.min(12, Number((currentData.settings && currentData.settings.rowsPerCol) || 10)));
+    }
     function getMaxPerPage() {
-      return Math.max(6, Number((currentData.settings && currentData.settings.maxPerPage) || 36));
+      return getRowsPerCol() * 3;
     }
 
     function splitBlockPages(names) {
@@ -915,12 +999,6 @@
             </div>
             <button class="btn btn-sm" data-action="preview" data-idx="${idx}">Показать в превью</button>
           </div>
-          <div class="timing-row">
-            <div><label>Старт (с)</label><input type="number" step="0.05" data-field="start" data-idx="${idx}" value="${block.start}" /></div>
-            <div><label>Fade-in (с)</label><input type="number" step="0.05" data-field="fadeIn" data-idx="${idx}" value="${block.fadeIn}" /></div>
-            <div><label>Конец (с)</label><input type="number" step="0.05" data-field="fadeOutStart" data-idx="${idx}" value="${block.fadeOutStart}" /></div>
-            <div><label>Fade-out (с)</label><input type="number" step="0.05" data-field="fadeOut" data-idx="${idx}" value="${block.fadeOut}" /></div>
-          </div>
         `;
         container.appendChild(card);
 
@@ -963,15 +1041,26 @@
     function renderPreviewTabs() {
       const tabs = document.getElementById('preview-tabs');
       tabs.innerHTML = '';
-      const maxInput = document.getElementById('max-per-page');
-      if (maxInput) maxInput.value = getMaxPerPage();
+      const rowsInput = document.getElementById('rows-per-col');
+      if (rowsInput) rowsInput.value = getRowsPerCol();
+
+      const swatchColors = {
+        multuristy: '#2563eb',
+        multiplex: '#eab308',
+        multprivet: '#22c55e',
+        japan: '#ec4899'
+      };
+      const fallbackPalette = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
 
       currentData.blocks.forEach((b, idx) => {
         const btn = document.createElement('button');
-        btn.className = 'btn btn-sm preview-tab' + (idx === activePreviewIdx ? ' active' : '');
-        const pCount = splitBlockPages(b.names).length;
-        const pBadge = pCount > 1 ? ` · ${pCount} экр.` : '';
-        btn.textContent = `${idx + 1}. ${b.title} (${b.names.length}${pBadge})`;
+        const col = swatchColors[b.id] || fallbackPalette[idx % 4];
+        btn.type = 'button';
+        btn.className = 'color-swatch-btn' + (idx === activePreviewIdx ? ' active' : '');
+        btn.style.background = col;
+        btn.style.color = col;
+        btn.title = `${b.title} (${b.names.length})`;
+        btn.setAttribute('aria-label', b.title);
         btn.onclick = () => {
           activePreviewIdx = idx;
           activePreviewPage = 0;
@@ -985,8 +1074,14 @@
     function fitPreview() {
       const frame = document.getElementById('preview-frame');
       const stage = document.getElementById('preview-stage');
-      const scale = frame.clientWidth / 1920;
-      stage.style.transform = `scale(${scale})`;
+      if (frame && stage) {
+        stage.style.transform = `scale(${frame.clientWidth / 1920})`;
+      }
+      const sFrame = document.getElementById('short-preview-frame');
+      const sStage = document.getElementById('short-preview-stage');
+      if (sFrame && sStage) {
+        sStage.style.transform = `scale(${sFrame.clientWidth / 1920})`;
+      }
     }
     window.addEventListener('resize', fitPreview);
 
@@ -1025,14 +1120,8 @@
       const cols = [[], [], []];
       names.forEach((n, i) => cols[Math.min(Math.floor(i / perCol), 2)].push(n));
 
-      const maxRows = Math.max(1, ...cols.map(c => c.length));
-      let lineHeight = cfg.baseLineHeight || 61;
-      let fontSize = cfg.baseFontSize || 34;
-      if (maxRows * lineHeight > (cfg.maxAreaHeight || 740)) {
-        const ratio = (cfg.maxAreaHeight || 740) / (maxRows * lineHeight);
-        lineHeight = Math.max(34, Math.floor(lineHeight * ratio));
-        fontSize = Math.max(20, Math.floor(fontSize * Math.max(ratio, 0.72)));
-      }
+      const lineHeight = cfg.baseLineHeight || 61;
+      const fontSize = cfg.baseFontSize || 34;
 
       const c1 = block.glowColor || '#3b28ff';
       const c2 = block.glowSecondary || c1;
@@ -1048,6 +1137,132 @@
           d.style.fontSize = fontSize + 'px';
           d.style.lineHeight = lineHeight + 'px';
           d.style.textShadow = shadow;
+          colEl.appendChild(d);
+        });
+        grid.appendChild(colEl);
+      });
+      renderShortPreview();
+      fitPreview();
+    }
+
+    let activeShortScreenIdx = 0;
+    const SHORT_PREVIEW_THEMES = {
+      multuristy: {
+        subtitleColor: '#48f2ff',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 175, 255, 0.30) 0%, rgba(0, 120, 225, 0.16) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      multiplex: {
+        subtitleColor: '#eef55e',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 45, 0.27) 0%, rgba(210, 185, 30, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      multprivet: {
+        subtitleColor: '#60ff8a',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(35, 230, 100, 0.26) 0%, rgba(20, 170, 80, 0.13) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      japan: {
+        subtitleColor: '#cc5aaf',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(235, 65, 165, 0.28) 0%, rgba(180, 40, 125, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
+      }
+    };
+
+    function buildShortPreviewScreens() {
+      const screens = [];
+      const limit = getMaxPerPage();
+      (currentData.blocks || []).forEach(block => {
+        const clean = (block.names || []).map(s => String(s).trim()).filter(Boolean);
+        if (!clean.length) return;
+        const pageCount = Math.ceil(clean.length / limit);
+        const perPage = Math.ceil(clean.length / pageCount);
+        for (let p = 0; p < pageCount; p++) {
+          const slice = clean.slice(p * perPage, (p + 1) * perPage);
+          screens.push({
+            id: block.id,
+            label: block.title,
+            caption: block.caption || block.title,
+            names: slice,
+            weight: Math.max(8, slice.length)
+          });
+        }
+      });
+      return screens;
+    }
+
+    function renderShortPreview() {
+      const screens = buildShortPreviewScreens();
+      const tabs = document.getElementById('short-preview-tabs');
+      const meta = document.getElementById('short-preview-meta');
+      const aura = document.getElementById('short-preview-aura');
+      const sub = document.getElementById('short-preview-sub');
+      const grid = document.getElementById('short-preview-grid');
+      if (!tabs || !grid) return;
+
+      tabs.innerHTML = '';
+      grid.innerHTML = '';
+      if (!screens.length) {
+        meta.textContent = 'Нет имён для показа';
+        sub.textContent = '';
+        return;
+      }
+      if (activeShortScreenIdx >= screens.length) activeShortScreenIdx = 0;
+
+      const totalDur = 33.60 - 1.20;
+      const gap = screens.length > 1 ? 0.20 : 0;
+      const usableDur = totalDur - gap * (screens.length - 1);
+      const totalWeight = screens.reduce((sum, s) => sum + s.weight, 0);
+
+      const shortSwatchColors = {
+        multuristy: '#2563eb',
+        multiplex: '#eab308',
+        multprivet: '#22c55e',
+        japan: '#ec4899'
+      };
+      const shortFallbackPalette = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
+
+      screens.forEach((scr, idx) => {
+        const slot = (usableDur * (scr.weight / totalWeight)).toFixed(1);
+        const col = shortSwatchColors[scr.id] || shortFallbackPalette[idx % 4];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-swatch-btn' + (idx === activeShortScreenIdx ? ' active' : '');
+        btn.style.background = col;
+        btn.style.color = col;
+        btn.title = `${scr.label} (${scr.names.length} · ~${slot} с)`;
+        btn.setAttribute('aria-label', scr.label);
+        btn.onclick = () => {
+          activeShortScreenIdx = idx;
+          renderShortPreview();
+        };
+        tabs.appendChild(btn);
+      });
+
+      const cur = screens[activeShortScreenIdx];
+      const curSlot = (usableDur * (cur.weight / totalWeight)).toFixed(1);
+      meta.textContent = `~${curSlot} с · ${cur.names.length} чел.`;
+
+      const theme = SHORT_PREVIEW_THEMES[cur.id] || {
+        subtitleColor: '#ffffff',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(120, 160, 255, 0.24) 0%, rgba(0, 0, 0, 0) 92%)'
+      };
+      aura.style.background = theme.aura;
+      sub.textContent = cur.caption;
+      sub.style.color = theme.subtitleColor;
+
+      const cols = [[], [], []];
+      const perCol = Math.max(1, Math.ceil(cur.names.length / 3));
+      cur.names.forEach((nm, i) => cols[Math.min(Math.floor(i / perCol), 2)].push(nm));
+
+      const fontSize = 30;
+      const lineHeight = 48;
+
+      cols.forEach(colNames => {
+        const colEl = document.createElement('div');
+        colEl.className = 'preview-col';
+        colNames.forEach(nm => {
+          const d = document.createElement('div');
+          d.className = 'preview-name';
+          d.textContent = nm;
+          d.style.fontSize = fontSize + 'px';
+          d.style.lineHeight = lineHeight + 'px';
           colEl.appendChild(d);
         });
         grid.appendChild(colEl);
@@ -1427,11 +1642,12 @@
     document.getElementById('btn-load').addEventListener('click', loadFromGitHub);
     document.getElementById('btn-save').addEventListener('click', saveToGitHub);
 
-    document.getElementById('max-per-page').addEventListener('change', (e) => {
-      const val = Math.max(12, Math.min(60, parseInt(e.target.value, 10) || 36));
+    document.getElementById('rows-per-col').addEventListener('change', (e) => {
+      const val = Math.max(6, Math.min(12, parseInt(e.target.value, 10) || 10));
       if (!currentData.settings) currentData.settings = {};
-      currentData.settings.maxPerPage = val;
+      currentData.settings.rowsPerCol = val;
       activePreviewPage = 0;
+      activeShortScreenIdx = 0;
       renderEditors();
       renderPreviewTabs();
       renderPreview();

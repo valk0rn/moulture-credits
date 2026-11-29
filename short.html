@@ -64,13 +64,13 @@
       pointer-events: none;
     }
 
-    /* Мягкий цветной ореол в центре кадра в цвет тира */
+    /* Широкий мягкий цветной ореол почти до краёв кадра */
     .short-aura {
       position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 210px;
-      height: 670px;
+      left: 1%;
+      right: 1%;
+      top: 190px;
+      height: 700px;
       border-radius: 50%;
       pointer-events: none;
     }
@@ -80,7 +80,7 @@
       position: absolute;
       left: 80px;
       right: 80px;
-      top: 300px;
+      top: 276px;
       text-align: center;
       font-family: 'Story Regular', sans-serif;
       font-size: 31px;
@@ -88,15 +88,15 @@
       letter-spacing: 0.01em;
     }
 
-    /* Сетка колонок имён (до 4 колонок x 8 строк = 32 имени на экран) */
+    /* Сетка из 3 колонок (как в длинном эндинге) */
     .short-grid {
       position: absolute;
-      left: 110px;
-      right: 110px;
-      top: 394px;
+      left: 140px;
+      right: 140px;
+      top: 348px;
       display: grid;
-      column-gap: 36px;
-      justify-content: center;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 40px;
     }
 
     .short-col {
@@ -144,9 +144,8 @@
     "baseFontSize": 34,
     "baseLineHeight": 61,
     "topPadding": 170,
-    "maxAreaHeight": 740,
     "columns": 3,
-    "maxPerPage": 36
+    "rowsPerCol": 10
   },
   "blocks": [
     {
@@ -331,7 +330,6 @@
     const timeOffset = parseFloat(params.get('offset') || '0') || 0;
     const windowStart = params.has('start') ? parseFloat(params.get('start')) : 1.20;
     const windowEnd = params.has('end') ? parseFloat(params.get('end')) : 33.60;
-    const maxPerScreen = Math.max(8, parseInt(params.get('max') || '32', 10) || 32);
     const jumpTime = params.has('t') ? parseFloat(params.get('t')) : null;
     const isPaused = params.get('pause') === '1';
     const isDebug = params.get('debug') === '1';
@@ -343,23 +341,23 @@
     const debugHud = document.getElementById('debug-hud');
     if (isDebug) debugHud.style.display = 'block';
 
-    // Стили для короткого эндинга по ID блока (сняты покадрово с видео)
+    // Широкие мягкие ореолы в цвет тира (на прозрачном фоне)
     const SHORT_THEMES = {
       multuristy: {
         subtitleColor: '#48f2ff',
-        aura: 'radial-gradient(ellipse 52% 48% at 50% 52%, rgba(0, 175, 255, 0.28) 0%, rgba(0, 120, 220, 0.12) 45%, rgba(0, 0, 0, 0) 75%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 175, 255, 0.30) 0%, rgba(0, 120, 225, 0.16) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       multiplex: {
         subtitleColor: '#eef55e',
-        aura: 'radial-gradient(ellipse 52% 48% at 50% 52%, rgba(255, 225, 45, 0.25) 0%, rgba(210, 185, 30, 0.11) 45%, rgba(0, 0, 0, 0) 75%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 45, 0.27) 0%, rgba(210, 185, 30, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       multprivet: {
         subtitleColor: '#60ff8a',
-        aura: 'radial-gradient(ellipse 52% 48% at 50% 52%, rgba(35, 230, 100, 0.24) 0%, rgba(20, 170, 80, 0.10) 45%, rgba(0, 0, 0, 0) 75%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(35, 230, 100, 0.26) 0%, rgba(20, 170, 80, 0.13) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       japan: {
         subtitleColor: '#cc5aaf',
-        aura: 'radial-gradient(ellipse 52% 48% at 50% 52%, rgba(235, 65, 165, 0.26) 0%, rgba(180, 40, 125, 0.11) 45%, rgba(0, 0, 0, 0) 75%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(235, 65, 165, 0.28) 0%, rgba(180, 40, 125, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
       }
     };
 
@@ -370,9 +368,10 @@
     window.addEventListener('resize', fitStage);
     fitStage();
 
-    function splitIntoPages(names, limit) {
+    function splitIntoPages(names, maxPerPage) {
       const clean = (names || []).map(s => String(s).trim()).filter(Boolean);
       if (clean.length === 0) return [];
+      const limit = Math.max(6, Number(maxPerPage) || 36);
       const pageCount = Math.ceil(clean.length / limit);
       const perPage = Math.ceil(clean.length / pageCount);
       const pages = [];
@@ -382,16 +381,11 @@
       return pages;
     }
 
-    function splitIntoColumns(names) {
-      const n = names.length;
-      let colCount = 4;
-      if (n <= 8) colCount = 1;
-      else if (n <= 16) colCount = 2;
-      else if (n <= 24) colCount = 3;
-      const cols = Array.from({ length: colCount }, () => []);
-      const perCol = Math.ceil(n / colCount);
-      for (let i = 0; i < n; i++) {
-        const ci = Math.min(Math.floor(i / perCol), colCount - 1);
+    function splitIntoThreeColumns(names) {
+      const cols = [[], [], []];
+      const perCol = Math.max(1, Math.ceil(names.length / 3));
+      for (let i = 0; i < names.length; i++) {
+        const ci = Math.min(Math.floor(i / perCol), 2);
         cols[ci].push(names[i]);
       }
       return cols;
@@ -399,20 +393,23 @@
 
     function renderShortScreens(data) {
       stage.innerHTML = '';
+      const rowsPerCol = (data.settings && Number(data.settings.rowsPerCol)) || 10;
+      const maxPerPage = Math.max(3, rowsPerCol * 3);
       const rawScreens = [];
 
       (data.blocks || []).forEach((block) => {
-        const pages = splitIntoPages(block.names, maxPerScreen);
+        const pages = splitIntoPages(block.names, maxPerPage);
         const theme = SHORT_THEMES[block.id] || {
           subtitleColor: block.captionColor || '#ffffff',
-          aura: 'radial-gradient(ellipse 52% 48% at 50% 52%, rgba(120, 160, 255, 0.22) 0%, rgba(0, 0, 0, 0) 75%)'
+          aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(120, 160, 255, 0.24) 0%, rgba(0, 0, 0, 0) 92%)'
         };
-        pages.forEach((pageNames, pIdx) => {
+        pages.forEach((pageNames) => {
           rawScreens.push({
-            title: pages.length > 1 ? `${block.title} (${pIdx + 1}/${pages.length})` : block.title,
+            title: block.title,
             caption: block.caption || block.title,
             theme,
-            names: pageNames
+            names: pageNames,
+            weight: Math.max(8, pageNames.length)
           });
         });
       });
@@ -420,16 +417,21 @@
       const totalScreens = rawScreens.length;
       if (totalScreens === 0) return [];
 
-      // Равномерно делим окно [windowStart .. windowEnd] между всеми экранами
+      // Динамически распределяем время пропорционально числу спонсоров на каждом экране
       const totalDur = Math.max(2, windowEnd - windowStart);
       const gap = totalScreens > 1 ? 0.20 : 0;
-      const slot = (totalDur - gap * (totalScreens - 1)) / totalScreens;
+      const usableDur = totalDur - gap * (totalScreens - 1);
+      const totalWeight = rawScreens.reduce((sum, s) => sum + s.weight, 0);
 
       const rendered = [];
+      let cursor = windowStart;
 
-      rawScreens.forEach((scr, idx) => {
-        const start = windowStart + idx * (slot + gap);
+      rawScreens.forEach((scr) => {
+        const slot = usableDur * (scr.weight / totalWeight);
+        const start = cursor;
         const end = start + slot;
+        cursor = end + gap;
+
         const fadeIn = Math.min(0.45, slot * 0.20);
         const fadeOut = Math.min(0.45, slot * 0.20);
         const fadeOutStart = Math.max(start + fadeIn, end - fadeOut);
@@ -448,21 +450,12 @@
         sub.style.color = scr.theme.subtitleColor;
         el.appendChild(sub);
 
-        const cols = splitIntoColumns(scr.names);
-        const maxRows = Math.max(1, ...cols.map(c => c.length));
-
-        let fontSize = 30;
-        let lineHeight = 53;
-        const maxH = 440; // от 394px до ~834px (над нижней плашкой Boosty/Patreon/VK)
-        if (maxRows * lineHeight > maxH) {
-          const ratio = maxH / (maxRows * lineHeight);
-          lineHeight = Math.max(32, Math.floor(lineHeight * ratio));
-          fontSize = Math.max(19, Math.floor(fontSize * Math.max(ratio, 0.72)));
-        }
+        const cols = splitIntoThreeColumns(scr.names);
+        const fontSize = 30;
+        const lineHeight = 48;
 
         const grid = document.createElement('div');
         grid.className = 'short-grid';
-        grid.style.gridTemplateColumns = `repeat(${cols.length}, minmax(0, 1fr))`;
 
         cols.forEach((colNames) => {
           const colEl = document.createElement('div');
@@ -480,7 +473,7 @@
 
         el.appendChild(grid);
         stage.appendChild(el);
-        rendered.push({ el, title: scr.title, start, fadeIn, fadeOutStart, fadeOut, slot });
+        rendered.push({ el, title: scr.title, count: scr.names.length, start, fadeIn, fadeOutStart, fadeOut, slot });
       });
 
       return rendered;
@@ -523,12 +516,11 @@
         for (const item of items) {
           const op = computeOpacity(elapsed, item);
           item.el.style.opacity = op.toFixed(4);
-          if (op > 0.01) activeLabel = `${item.title} (${Math.round(op * 100)}%)`;
+          if (op > 0.01) activeLabel = `${item.title} (${item.count} чел., ${item.slot.toFixed(1)}с)`;
         }
 
         if (isDebug) {
-          const slotInfo = items.length ? items[0].slot.toFixed(2) : '0';
-          debugHud.innerHTML = `Время: <b>${elapsed.toFixed(2)}с</b> (offset: ${timeOffset}с)<br>Экранов: ${items.length} по ${slotInfo}с<br>Сейчас: ${activeLabel}`;
+          debugHud.innerHTML = `Время: <b>${elapsed.toFixed(2)}с</b> (offset: ${timeOffset}с)<br>Сейчас: ${activeLabel}`;
         }
 
         if (!isPaused) {

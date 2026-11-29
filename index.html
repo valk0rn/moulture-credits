@@ -136,9 +136,8 @@
     "baseFontSize": 34,
     "baseLineHeight": 61,
     "topPadding": 170,
-    "maxAreaHeight": 740,
     "columns": 3,
-    "maxPerPage": 36
+    "rowsPerCol": 10
   },
   "blocks": [
     {
@@ -410,15 +409,15 @@
         baseFontSize: 34,
         baseLineHeight: 61,
         topPadding: 170,
-        maxAreaHeight: 740,
         columns: 3,
-        maxPerPage: 36
+        rowsPerCol: 10
       }, data.settings || {});
+      const maxPerPage = Math.max(3, (Number(cfg.rowsPerCol) || 10) * 3);
 
       const rendered = [];
 
       (data.blocks || []).forEach((block) => {
-        const pages = splitIntoPages(block.names, cfg.maxPerPage);
+        const pages = splitIntoPages(block.names, maxPerPage);
         const timings = buildPageTimings(block, pages.length);
         const shadow = buildGlowShadow(block.glowColor, block.glowSecondary);
 
@@ -427,16 +426,9 @@
           el.className = 'credit-block';
           el.style.top = cfg.topPadding + 'px';
 
-          const cols = splitIntoColumns(pageNames, cfg.columns);
-          const maxRows = Math.max(1, ...cols.map(c => c.length));
-
-          let lineHeight = cfg.baseLineHeight;
-          let fontSize = cfg.baseFontSize;
-          if (maxRows * lineHeight > cfg.maxAreaHeight) {
-            const ratio = cfg.maxAreaHeight / (maxRows * lineHeight);
-            lineHeight = Math.max(34, Math.floor(lineHeight * ratio));
-            fontSize = Math.max(20, Math.floor(fontSize * Math.max(ratio, 0.72)));
-          }
+          const cols = splitIntoColumns(pageNames, 3);
+          const lineHeight = cfg.baseLineHeight;
+          const fontSize = cfg.baseFontSize;
 
           cols.forEach((colNames) => {
             const colEl = document.createElement('div');
