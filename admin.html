@@ -1140,8 +1140,15 @@
       }
     }
 
-    // Парсер CSV (Patreon / Boosty / обычный TXT)
-    function parseCSVLine(line) {
+    // Парсер CSV с автоопределением разделителя (; для Boosty, , для Patreon)
+    function detectCSVDelimiter(headerLine) {
+      const semi = (headerLine.match(/;/g) || []).length;
+      const comma = (headerLine.match(/,/g) || []).length;
+      return semi >= comma ? ';' : ',';
+    }
+
+    function parseCSVLine(line, delim) {
+      const d = delim || ',';
       const result = [];
       let cur = '', inQ = false;
       for (let i = 0; i < line.length; i++) {
@@ -1149,7 +1156,7 @@
         if (ch === '"') {
           if (inQ && line[i+1] === '"') { cur += '"'; i++; }
           else inQ = !inQ;
-        } else if ((ch === ',' || ch === ';') && !inQ) {
+        } else if (ch === d && !inQ) {
           result.push(cur.trim());
           cur = '';
         } else {
@@ -1170,7 +1177,8 @@
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return showStatus('Файл Boosty пуст.', 'err');
 
-      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, '')).map(h => h.toLowerCase());
+      const delim = detectCSVDelimiter(lines[0]);
+      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, ''), delim).map(h => h.toLowerCase());
       const nameIdx = header.indexOf('name');
       const emailIdx = header.indexOf('email');
       const typeIdx = header.indexOf('type');
@@ -1186,7 +1194,7 @@
       const activeByUser = new Map();
 
       for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i]);
+        const cols = parseCSVLine(lines[i], delim);
         if ((cols[typeIdx] || '').toLowerCase() !== 'subscription') continue;
         const endVal = (cols[endIdx] || '').trim();
         if (!(endVal === '-' || endVal === '' || endVal >= today)) continue;
@@ -1239,7 +1247,8 @@
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return showStatus('Файл Patreon пуст.', 'err');
 
-      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, '')).map(h => h.toLowerCase().replace(/ /g, ' '));
+      const delim = detectCSVDelimiter(lines[0]);
+      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, ''), delim).map(h => h.toLowerCase().replace(/ /g, ' '));
       const nameIdx = header.findIndex(h => h === 'имя' || h === 'name' || h.includes('patron name'));
       const tierIdx = header.findIndex(h => h === 'уровень' || h === 'tier' || h.includes('tier'));
       const statusIdx = header.findIndex(h => h.includes('статус патрона') || h.includes('patron status') || h === 'status');
@@ -1254,7 +1263,7 @@
       let skipped = 0;
 
       for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i]);
+        const cols = parseCSVLine(lines[i], delim);
         const name = (cols[nameIdx] || '').trim();
         if (!name) continue;
 
