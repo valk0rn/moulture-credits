@@ -93,10 +93,13 @@
       position: absolute;
       left: 140px;
       right: 140px;
-      top: 348px;
+      top: 336px;
+      height: 520px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       column-gap: 40px;
+      align-content: center;
+      align-items: center;
     }
 
     .short-col {
@@ -145,7 +148,8 @@
     "baseLineHeight": 61,
     "topPadding": 170,
     "columns": 3,
-    "rowsPerCol": 10
+    "longRowsPerCol": 10,
+    "shortRowsPerCol": 10
   },
   "blocks": [
     {
@@ -371,7 +375,7 @@
     function splitIntoPages(names, maxPerPage) {
       const clean = (names || []).map(s => String(s).trim()).filter(Boolean);
       if (clean.length === 0) return [];
-      const limit = Math.max(6, Number(maxPerPage) || 36);
+      const limit = Math.max(3, Number(maxPerPage) || 30);
       const pageCount = Math.ceil(clean.length / limit);
       const perPage = Math.ceil(clean.length / pageCount);
       const pages = [];
@@ -393,8 +397,9 @@
 
     function renderShortScreens(data) {
       stage.innerHTML = '';
-      const rowsPerCol = (data.settings && Number(data.settings.rowsPerCol)) || 10;
-      const maxPerPage = Math.max(3, rowsPerCol * 3);
+      const s = data.settings || {};
+      const rowsPerCol = Math.max(1, Number(s.shortRowsPerCol || s.rowsPerCol) || 10);
+      const maxPerPage = rowsPerCol * 3;
       const rawScreens = [];
 
       (data.blocks || []).forEach((block) => {
@@ -409,7 +414,7 @@
             caption: block.caption || block.title,
             theme,
             names: pageNames,
-            weight: Math.max(8, pageNames.length)
+            weight: Math.max(1, pageNames.length)
           });
         });
       });
@@ -419,7 +424,7 @@
 
       // Динамически распределяем время пропорционально числу спонсоров на каждом экране
       const totalDur = Math.max(2, windowEnd - windowStart);
-      const gap = totalScreens > 1 ? 0.20 : 0;
+      const gap = totalScreens > 1 ? Math.min(0.18, (totalDur / totalScreens) * 0.10) : 0;
       const usableDur = totalDur - gap * (totalScreens - 1);
       const totalWeight = rawScreens.reduce((sum, s) => sum + s.weight, 0);
 

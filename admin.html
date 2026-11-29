@@ -323,10 +323,13 @@
       position: absolute;
       left: 160px;
       right: 160px;
-      top: 170px;
+      top: 110px;
+      height: 820px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       column-gap: 40px;
+      align-content: center;
+      align-items: center;
     }
 
     .preview-col {
@@ -368,10 +371,13 @@
     }
     .short-preview-grid {
       position: absolute;
-      left: 140px; right: 140px; top: 348px;
+      left: 140px; right: 140px; top: 336px;
+      height: 520px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       column-gap: 40px;
+      align-content: center;
+      align-items: center;
     }
 
     .import-grid {
@@ -667,9 +673,9 @@
       <section class="card preview-card-600">
         <div class="card-title">
           <span>Длинный эндинг (index.html)</span>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label for="rows-per-col" style="margin:0; font-size:12px;">Строк в столбце:</label>
-            <input type="number" id="rows-per-col" min="6" max="12" step="1" value="10" style="width:60px; padding:4px 8px; font-size:12px;" />
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="rows-per-col-long" style="margin:0; font-size:12px;">Строк в столбце:</label>
+            <input type="number" id="rows-per-col-long" min="1" max="12" step="1" value="10" style="width:54px; padding:4px 6px; font-size:12px;" />
           </div>
         </div>
         <div class="preview-tabs" id="preview-tabs"></div>
@@ -685,9 +691,13 @@
       <section class="card preview-card-600">
         <div class="card-title">
           <span>Короткий эндинг (short.html)</span>
-          <span class="block-meta" id="short-preview-meta"></span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label for="rows-per-col-short" style="margin:0; font-size:12px;">Строк в столбце:</label>
+            <input type="number" id="rows-per-col-short" min="1" max="12" step="1" value="10" style="width:54px; padding:4px 6px; font-size:12px;" />
+          </div>
         </div>
         <div class="preview-tabs" id="short-preview-tabs"></div>
+        <div class="preview-tabs" id="short-preview-pages" style="margin-top:-4px;"></div>
         <div class="short-preview-frame" id="short-preview-frame">
           <div class="preview-stage" id="short-preview-stage">
             <div class="short-preview-aura" id="short-preview-aura"></div>
@@ -708,7 +718,8 @@
     "baseLineHeight": 61,
     "topPadding": 170,
     "columns": 3,
-    "rowsPerCol": 10
+    "longRowsPerCol": 10,
+    "shortRowsPerCol": 10
   },
   "blocks": [
     {
@@ -893,17 +904,19 @@
     let activePreviewIdx = 0;
     let activePreviewPage = 0;
 
-    function getRowsPerCol() {
-      return Math.max(6, Math.min(12, Number((currentData.settings && currentData.settings.rowsPerCol) || 10)));
+    function getLongRowsPerCol() {
+      const s = currentData.settings || {};
+      return Math.max(1, Math.min(12, Number(s.longRowsPerCol || s.rowsPerCol) || 10));
     }
-    function getMaxPerPage() {
-      return getRowsPerCol() * 3;
+    function getShortRowsPerCol() {
+      const s = currentData.settings || {};
+      return Math.max(1, Math.min(12, Number(s.shortRowsPerCol || s.rowsPerCol) || 10));
     }
 
-    function splitBlockPages(names) {
+    function splitPagesByRows(names, rowsPerCol) {
       const clean = (names || []).map(s => String(s).trim()).filter(Boolean);
       if (clean.length === 0) return [[]];
-      const limit = getMaxPerPage();
+      const limit = Math.max(3, rowsPerCol * 3);
       const pageCount = Math.ceil(clean.length / limit);
       const perPage = Math.ceil(clean.length / pageCount);
       const pages = [];
@@ -911,6 +924,10 @@
         pages.push(clean.slice(p * perPage, (p + 1) * perPage));
       }
       return pages;
+    }
+
+    function splitBlockPages(names) {
+      return splitPagesByRows(names, getLongRowsPerCol());
     }
 
     function formatBlockMeta(block) {
@@ -1041,8 +1058,10 @@
     function renderPreviewTabs() {
       const tabs = document.getElementById('preview-tabs');
       tabs.innerHTML = '';
-      const rowsInput = document.getElementById('rows-per-col');
-      if (rowsInput) rowsInput.value = getRowsPerCol();
+      const longInp = document.getElementById('rows-per-col-long');
+      if (longInp) longInp.value = getLongRowsPerCol();
+      const shortInp = document.getElementById('rows-per-col-short');
+      if (shortInp) shortInp.value = getShortRowsPerCol();
 
       const swatchColors = {
         multuristy: '#2563eb',
@@ -1099,7 +1118,7 @@
         pages.forEach((_, pIdx) => {
           const pb = document.createElement('button');
           pb.className = 'btn btn-sm preview-tab' + (pIdx === activePreviewPage ? ' active' : '');
-          pb.textContent = `Экран ${pIdx + 1} из ${pages.length} (~${perScreen} с)`;
+          pb.textContent = `${pIdx + 1}/${pages.length} (~${perScreen} с)`;
           pb.onclick = () => {
             activePreviewPage = pIdx;
             renderPreview();
@@ -1145,7 +1164,8 @@
       fitPreview();
     }
 
-    let activeShortScreenIdx = 0;
+    let activeShortBlockIdx = 0;
+    let activeShortPageIdx = 0;
     const SHORT_PREVIEW_THEMES = {
       multuristy: {
         subtitleColor: '#48f2ff',
@@ -1165,95 +1185,101 @@
       }
     };
 
-    function buildShortPreviewScreens() {
-      const screens = [];
-      const limit = getMaxPerPage();
-      (currentData.blocks || []).forEach(block => {
-        const clean = (block.names || []).map(s => String(s).trim()).filter(Boolean);
-        if (!clean.length) return;
-        const pageCount = Math.ceil(clean.length / limit);
-        const perPage = Math.ceil(clean.length / pageCount);
-        for (let p = 0; p < pageCount; p++) {
-          const slice = clean.slice(p * perPage, (p + 1) * perPage);
-          screens.push({
-            id: block.id,
-            label: block.title,
-            caption: block.caption || block.title,
-            names: slice,
-            weight: Math.max(8, slice.length)
-          });
-        }
-      });
-      return screens;
-    }
-
     function renderShortPreview() {
-      const screens = buildShortPreviewScreens();
       const tabs = document.getElementById('short-preview-tabs');
-      const meta = document.getElementById('short-preview-meta');
+      const pageTabs = document.getElementById('short-preview-pages');
       const aura = document.getElementById('short-preview-aura');
       const sub = document.getElementById('short-preview-sub');
       const grid = document.getElementById('short-preview-grid');
       if (!tabs || !grid) return;
 
-      tabs.innerHTML = '';
-      grid.innerHTML = '';
-      if (!screens.length) {
-        meta.textContent = 'Нет имён для показа';
-        sub.textContent = '';
-        return;
-      }
-      if (activeShortScreenIdx >= screens.length) activeShortScreenIdx = 0;
+      const shortRows = getShortRowsPerCol();
+      const blocks = currentData.blocks || [];
+      if (!blocks.length) return;
+      if (activeShortBlockIdx >= blocks.length) activeShortBlockIdx = 0;
 
+      // Собираем все экраны всех блоков, чтобы точно посчитать динамическое время каждого экрана
+      const allScreens = [];
+      const pagesByBlock = blocks.map(b => {
+        const pages = splitPagesByRows(b.names, shortRows).filter(p => p.length > 0);
+        pages.forEach(p => allScreens.push({ weight: Math.max(1, p.length) }));
+        return pages.length ? pages : [[]];
+      });
+
+      const totalScreens = Math.max(1, allScreens.length);
       const totalDur = 33.60 - 1.20;
-      const gap = screens.length > 1 ? 0.20 : 0;
-      const usableDur = totalDur - gap * (screens.length - 1);
-      const totalWeight = screens.reduce((sum, s) => sum + s.weight, 0);
+      const gap = totalScreens > 1 ? Math.min(0.18, (totalDur / totalScreens) * 0.10) : 0;
+      const usableDur = totalDur - gap * (totalScreens - 1);
+      const totalWeight = Math.max(1, allScreens.reduce((s, x) => s + x.weight, 0));
 
+      // 4 цветные кнопки тиров (синяя, жёлтая, зелёная, розовая)
       const shortSwatchColors = {
         multuristy: '#2563eb',
         multiplex: '#eab308',
         multprivet: '#22c55e',
         japan: '#ec4899'
       };
-      const shortFallbackPalette = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
+      const shortFallback = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
 
-      screens.forEach((scr, idx) => {
-        const slot = (usableDur * (scr.weight / totalWeight)).toFixed(1);
-        const col = shortSwatchColors[scr.id] || shortFallbackPalette[idx % 4];
+      tabs.innerHTML = '';
+      blocks.forEach((b, idx) => {
+        const col = shortSwatchColors[b.id] || shortFallback[idx % 4];
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'color-swatch-btn' + (idx === activeShortScreenIdx ? ' active' : '');
+        btn.className = 'color-swatch-btn' + (idx === activeShortBlockIdx ? ' active' : '');
         btn.style.background = col;
         btn.style.color = col;
-        btn.title = `${scr.label} (${scr.names.length} · ~${slot} с)`;
-        btn.setAttribute('aria-label', scr.label);
+        btn.title = `${b.title} (${b.names.length} чел. · ${pagesByBlock[idx].length} экр.)`;
+        btn.setAttribute('aria-label', b.title);
         btn.onclick = () => {
-          activeShortScreenIdx = idx;
+          activeShortBlockIdx = idx;
+          activeShortPageIdx = 0;
           renderShortPreview();
         };
         tabs.appendChild(btn);
       });
 
-      const cur = screens[activeShortScreenIdx];
-      const curSlot = (usableDur * (cur.weight / totalWeight)).toFixed(1);
-      meta.textContent = `~${curSlot} с · ${cur.names.length} чел.`;
+      const curBlock = blocks[activeShortBlockIdx];
+      const curPages = pagesByBlock[activeShortBlockIdx];
+      if (activeShortPageIdx >= curPages.length) activeShortPageIdx = 0;
 
-      const theme = SHORT_PREVIEW_THEMES[cur.id] || {
+      // Кнопки переключения экранов внутри выбранного тира
+      pageTabs.innerHTML = '';
+      if (curPages.length > 1) {
+        curPages.forEach((pg, pIdx) => {
+          const slot = (usableDur * (Math.max(1, pg.length) / totalWeight)).toFixed(1);
+          const pb = document.createElement('button');
+          pb.type = 'button';
+          pb.className = 'btn btn-sm preview-tab' + (pIdx === activeShortPageIdx ? ' active' : '');
+          pb.textContent = `${pIdx + 1}/${curPages.length} (~${slot} с)`;
+          pb.onclick = () => {
+            activeShortPageIdx = pIdx;
+            renderShortPreview();
+          };
+          pageTabs.appendChild(pb);
+        });
+      } else {
+        const slot = (usableDur * (Math.max(1, curPages[0].length) / totalWeight)).toFixed(1);
+        const info = document.createElement('span');
+        info.className = 'block-meta';
+        info.textContent = `1 экран · ~${slot} с`;
+        pageTabs.appendChild(info);
+      }
+
+      const theme = SHORT_PREVIEW_THEMES[curBlock.id] || {
         subtitleColor: '#ffffff',
         aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(120, 160, 255, 0.24) 0%, rgba(0, 0, 0, 0) 92%)'
       };
       aura.style.background = theme.aura;
-      sub.textContent = cur.caption;
+      sub.textContent = curBlock.caption || curBlock.title;
       sub.style.color = theme.subtitleColor;
 
+      const curNames = curPages[activeShortPageIdx] || [];
       const cols = [[], [], []];
-      const perCol = Math.max(1, Math.ceil(cur.names.length / 3));
-      cur.names.forEach((nm, i) => cols[Math.min(Math.floor(i / perCol), 2)].push(nm));
+      const perCol = Math.max(1, Math.ceil(curNames.length / 3));
+      curNames.forEach((nm, i) => cols[Math.min(Math.floor(i / perCol), 2)].push(nm));
 
-      const fontSize = 30;
-      const lineHeight = 48;
-
+      grid.innerHTML = '';
       cols.forEach(colNames => {
         const colEl = document.createElement('div');
         colEl.className = 'preview-col';
@@ -1261,8 +1287,8 @@
           const d = document.createElement('div');
           d.className = 'preview-name';
           d.textContent = nm;
-          d.style.fontSize = fontSize + 'px';
-          d.style.lineHeight = lineHeight + 'px';
+          d.style.fontSize = '30px';
+          d.style.lineHeight = '48px';
           colEl.appendChild(d);
         });
         grid.appendChild(colEl);
@@ -1642,16 +1668,24 @@
     document.getElementById('btn-load').addEventListener('click', loadFromGitHub);
     document.getElementById('btn-save').addEventListener('click', saveToGitHub);
 
-    document.getElementById('rows-per-col').addEventListener('change', (e) => {
-      const val = Math.max(6, Math.min(12, parseInt(e.target.value, 10) || 10));
+    function onLongRowsChange(e) {
+      const val = Math.max(1, Math.min(12, parseInt(e.target.value, 10) || 1));
       if (!currentData.settings) currentData.settings = {};
-      currentData.settings.rowsPerCol = val;
+      currentData.settings.longRowsPerCol = val;
       activePreviewPage = 0;
-      activeShortScreenIdx = 0;
       renderEditors();
       renderPreviewTabs();
       renderPreview();
-    });
+    }
+    function onShortRowsChange(e) {
+      const val = Math.max(1, Math.min(12, parseInt(e.target.value, 10) || 1));
+      if (!currentData.settings) currentData.settings = {};
+      currentData.settings.shortRowsPerCol = val;
+      activeShortPageIdx = 0;
+      renderShortPreview();
+    }
+    document.getElementById('rows-per-col-long').addEventListener('change', onLongRowsChange);
+    document.getElementById('rows-per-col-short').addEventListener('change', onShortRowsChange);
 
     // === Система входа по логину и паролю (PBKDF2 + AES-256-GCM, auth.json) ===
     const authOverlay = document.getElementById('auth-overlay');

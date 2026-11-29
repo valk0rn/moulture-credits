@@ -6,7 +6,8 @@
     "baseLineHeight": 61,
     "topPadding": 170,
     "columns": 3,
-    "rowsPerCol": 10
+    "longRowsPerCol": 10,
+    "shortRowsPerCol": 10
   },
   "blocks": [
     {
@@ -61,7 +62,7 @@
       "start": 29.65,
       "fadeIn": 1.3,
       "fadeOutStart": 42.75,
-      "fadeOut": 1,
+      "fadeOut": 1.0,
       "glowColor": "#ffdf1a",
       "glowSecondary": "#b88a00",
       "names": [
