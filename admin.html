@@ -361,9 +361,132 @@
       margin-top: 10px;
       cursor: pointer;
     }
+
+    /* Экран входа по логину и паролю */
+    #auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, #191d30 0%, #0b0d15 100%);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #auth-overlay.hidden { display: none; }
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .auth-box h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+    .auth-box .auth-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .auth-field {
+      margin-bottom: 12px;
+    }
+    .auth-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .auth-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      align-self: center;
+      padding: 4px;
+    }
+    .auth-link:hover { color: var(--text); }
+    #auth-error {
+      margin-top: 12px;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    #auth-error.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    #auth-error.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    #auth-error.info { display: block; background: rgba(108, 92, 231, 0.16); border: 1px solid rgba(108, 92, 231, 0.45); color: #c4b5fd; }
   </style>
 </head>
 <body>
+  <!-- Экран входа / первичной настройки пароля -->
+  <div id="auth-overlay">
+    <div class="auth-box">
+      <div id="auth-login-view">
+        <h2>Вход в админку Moulture</h2>
+        <p class="auth-sub">Введите логин и пароль, заданные для этого сайта.</p>
+        <form id="login-form">
+          <div class="auth-field">
+            <label for="login-user">Логин</label>
+            <input type="text" id="login-user" autocomplete="username" placeholder="Ваш логин" required />
+          </div>
+          <div class="auth-field">
+            <label for="login-pass">Пароль</label>
+            <input type="password" id="login-pass" autocomplete="current-password" placeholder="Ваш пароль" required />
+          </div>
+          <label class="checkbox-row" style="margin-top:4px;">
+            <input type="checkbox" id="login-remember" checked />
+            Не спрашивать пароль на этом устройстве
+          </label>
+          <div class="auth-actions">
+            <button type="submit" class="btn btn-primary" style="justify-content:center;">Войти</button>
+            <button type="button" class="auth-link" id="btn-goto-setup">Первичная настройка / сменить пароль</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="auth-setup-view" style="display:none;">
+        <h2>Настройка входа по паролю</h2>
+        <p class="auth-sub">Задайте логин и пароль — админка зашифрует ваш GitHub Token (AES-256) и сохранит <code>auth.json</code> в репозиторий. После этого входить можно с любого устройства просто по логину и паролю.</p>
+        <form id="setup-form">
+          <div class="auth-field">
+            <label for="setup-repo">Репозиторий (owner/repo)</label>
+            <input type="text" id="setup-repo" placeholder="например: vkorneev/credits" required />
+          </div>
+          <div class="auth-field">
+            <label for="setup-branch">Ветка</label>
+            <input type="text" id="setup-branch" value="main" required />
+          </div>
+          <div class="auth-field">
+            <label for="setup-token">GitHub Token (github_pat_...)</label>
+            <input type="password" id="setup-token" placeholder="github_pat_..." required />
+          </div>
+          <div class="auth-field">
+            <label for="setup-user">Придумайте логин</label>
+            <input type="text" id="setup-user" autocomplete="off" placeholder="например: valery" required />
+          </div>
+          <div class="auth-field">
+            <label for="setup-pass">Придумайте пароль (лучше от 8 символов)</label>
+            <input type="password" id="setup-pass" autocomplete="new-password" placeholder="Надёжный пароль" required />
+          </div>
+          <div class="auth-actions">
+            <button type="submit" class="btn btn-success" style="justify-content:center;">Сохранить логин и пароль в GitHub</button>
+            <button type="button" class="auth-link" id="btn-back-login">Вернуться ко входу</button>
+            <button type="button" class="auth-link" id="btn-preview-only">Открыть в режиме локального предпросмотра</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="auth-error"></div>
+    </div>
+  </div>
+
   <div class="container">
     <header>
       <div>
@@ -371,6 +494,8 @@
         <p>Редактирование списков спонсоров, предпросмотр в Full HD и публикация на GitHub Pages</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" id="btn-change-pass">Сменить пароль</button>
+        <button class="btn" id="btn-logout">Выйти</button>
         <button class="btn" id="btn-download">Скачать sponsors.json</button>
         <button class="btn btn-success" id="btn-save">Сохранить на GitHub</button>
       </div>
@@ -1302,6 +1427,245 @@
       renderPreviewTabs();
       renderPreview();
     });
+
+    // === Система входа по логину и паролю (PBKDF2 + AES-256-GCM, auth.json) ===
+    const authOverlay = document.getElementById('auth-overlay');
+    const authLoginView = document.getElementById('auth-login-view');
+    const authSetupView = document.getElementById('auth-setup-view');
+    const authError = document.getElementById('auth-error');
+    let remoteAuthPayload = null;
+
+    function showAuthMsg(msg, type = 'err') {
+      authError.textContent = msg;
+      authError.className = type;
+    }
+    function clearAuthMsg() {
+      authError.textContent = '';
+      authError.className = '';
+    }
+
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function deriveAesKey(login, password, saltBytes, iterations) {
+      const enc = new TextEncoder();
+      const rawKey = enc.encode(login.trim().toLowerCase() + '::' + password);
+      const baseKey = await crypto.subtle.importKey('raw', rawKey, 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: iterations || 150000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptAuthSecret(login, password, secretObj) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const iterations = 150000;
+      const key = await deriveAesKey(login, password, salt, iterations);
+      const plain = new TextEncoder().encode(JSON.stringify(secretObj));
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain);
+      return {
+        v: 1,
+        iterations,
+        salt: bufToB64(salt),
+        iv: bufToB64(iv),
+        data: bufToB64(cipher)
+      };
+    }
+
+    async function decryptAuthSecret(login, password, payload) {
+      const salt = b64ToBuf(payload.salt);
+      const iv = b64ToBuf(payload.iv);
+      const data = b64ToBuf(payload.data);
+      const key = await deriveAesKey(login, password, salt, payload.iterations || 150000);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+      return JSON.parse(new TextDecoder().decode(plainBuf));
+    }
+
+    function showSetupMode() {
+      clearAuthMsg();
+      authLoginView.style.display = 'none';
+      authSetupView.style.display = 'block';
+      document.getElementById('setup-repo').value = repoInput.value || '';
+      document.getElementById('setup-branch').value = branchInput.value || 'main';
+      document.getElementById('setup-token').value = tokenInput.value || '';
+    }
+
+    function showLoginMode() {
+      clearAuthMsg();
+      authSetupView.style.display = 'none';
+      authLoginView.style.display = 'block';
+    }
+
+    function unlockAdmin(secret, remember) {
+      if (secret) {
+        repoInput.value = secret.repo || repoInput.value;
+        tokenInput.value = secret.token || tokenInput.value;
+        branchInput.value = secret.branch || 'main';
+        if (remember) {
+          localStorage.setItem('moulture_unlocked_session', JSON.stringify(secret));
+        } else {
+          localStorage.removeItem('moulture_unlocked_session');
+          sessionStorage.setItem('moulture_unlocked_session', JSON.stringify(secret));
+        }
+      }
+      authOverlay.classList.add('hidden');
+      if (repoInput.value && tokenInput.value) {
+        loadFromGitHub();
+      }
+    }
+
+    document.getElementById('btn-goto-setup').addEventListener('click', showSetupMode);
+    document.getElementById('btn-back-login').addEventListener('click', showLoginMode);
+    document.getElementById('btn-preview-only').addEventListener('click', () => {
+      authOverlay.classList.add('hidden');
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      localStorage.removeItem('moulture_unlocked_session');
+      sessionStorage.removeItem('moulture_unlocked_session');
+      localStorage.removeItem('moulture_gh_token');
+      tokenInput.value = '';
+      document.getElementById('login-pass').value = '';
+      authOverlay.classList.remove('hidden');
+      if (remoteAuthPayload) showLoginMode(); else showSetupMode();
+    });
+
+    document.getElementById('btn-change-pass').addEventListener('click', () => {
+      authOverlay.classList.remove('hidden');
+      showSetupMode();
+    });
+
+    // Вход по логину и паролю
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const login = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      const remember = document.getElementById('login-remember').checked;
+
+      if (!remoteAuthPayload) {
+        return showAuthMsg('Файл auth.json ещё не создан в репозитории. Нажмите «Первичная настройка / сменить пароль» ниже.', 'err');
+      }
+      try {
+        showAuthMsg('Проверяю логин и пароль...', 'info');
+        const secret = await decryptAuthSecret(login, pass, remoteAuthPayload);
+        clearAuthMsg();
+        unlockAdmin(secret, remember);
+      } catch (err) {
+        showAuthMsg('Неверный логин или пароль.', 'err');
+      }
+    });
+
+    // Первичная настройка / смена пароля -> коммитит зашифрованный auth.json в GitHub
+    document.getElementById('setup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthMsg();
+      const repo = document.getElementById('setup-repo').value.trim();
+      const branch = document.getElementById('setup-branch').value.trim() || 'main';
+      const token = document.getElementById('setup-token').value.trim();
+      const login = document.getElementById('setup-user').value.trim();
+      const pass = document.getElementById('setup-pass').value;
+
+      if (pass.length < 6) {
+        return showAuthMsg('Пароль должен быть не короче 6 символов.', 'err');
+      }
+
+      try {
+        showAuthMsg('Шифрую доступ и сохраняю auth.json в GitHub...', 'info');
+        const secret = { repo, branch, token };
+        const encrypted = await encryptAuthSecret(login, pass, secret);
+        const jsonText = JSON.stringify(encrypted, null, 2) + '\n';
+        const contentB64 = btoa(unescape(encodeURIComponent(jsonText)));
+
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        };
+
+        let existingSha = null;
+        const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/auth.json?ref=${encodeURIComponent(branch)}`, { headers });
+        if (getRes.ok) {
+          const ex = await getRes.json();
+          existingSha = ex.sha;
+        }
+
+        const body = {
+          message: 'Настройка входа по логину и паролю (auth.json)',
+          content: contentB64,
+          branch
+        };
+        if (existingSha) body.sha = existingSha;
+
+        const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/auth.json`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          throw new Error(errData.message || `HTTP ${putRes.status}`);
+        }
+
+        remoteAuthPayload = encrypted;
+        showAuthMsg('Готово! Логин и пароль сохранены в auth.json. Вхожу в админку...', 'ok');
+        setTimeout(() => unlockAdmin(secret, true), 600);
+      } catch (err) {
+        showAuthMsg('Ошибка сохранения auth.json: ' + err.message, 'err');
+      }
+    });
+
+    // Инициализация экрана входа при открытии страницы
+    (async function initAuthGate() {
+      // Проверяем, не открыта ли страница в песочнице/локально без сервера
+      const isFileOrSandbox = location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'data:' || location.protocol === 'blob:';
+      if (isFileOrSandbox) {
+        authOverlay.classList.add('hidden');
+        return;
+      }
+
+      // Пробуем подтянуть auth.json рядом с admin.html
+      try {
+        const res = await fetch(`auth.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          remoteAuthPayload = await res.json();
+        }
+      } catch (e) {
+        remoteAuthPayload = null;
+      }
+
+      // Если на этом устройстве уже был успешный вход — пускаем сразу
+      const savedSession = localStorage.getItem('moulture_unlocked_session') || sessionStorage.getItem('moulture_unlocked_session');
+      if (savedSession) {
+        try {
+          const secret = JSON.parse(savedSession);
+          if (secret && secret.repo && secret.token) {
+            unlockAdmin(secret, Boolean(localStorage.getItem('moulture_unlocked_session')));
+            return;
+          }
+        } catch (e) {}
+      }
+
+      if (remoteAuthPayload) {
+        showLoginMode();
+      } else {
+        showSetupMode();
+      }
+    })();
 
     // Первый рендер
     renderEditors();
