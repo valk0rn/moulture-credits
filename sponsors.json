@@ -21,7 +21,10 @@
       "fadeOut": 0.7,
       "glowColor": "#3b28ff",
       "glowSecondary": "#1e10a8",
-      "names": []
+      "names": [
+        "melisan",
+        "Vovan"
+      ]
     },
     {
       "id": "multiplex",
@@ -34,7 +37,12 @@
       "fadeOut": 1,
       "glowColor": "#ffdf1a",
       "glowSecondary": "#b88a00",
-      "names": []
+      "names": [
+        "Koni Pettilä",
+        "Mikhail Koulikov",
+        "Deku Skrab",
+        "Александр Касперович"
+      ]
     },
     {
       "id": "multprivet",
@@ -47,7 +55,16 @@
       "fadeOut": 0.6,
       "glowColor": "#18d42c",
       "glowSecondary": "#0b7a17",
-      "names": []
+      "names": [
+        "Marina Ivanova",
+        "Michael Pishchagin",
+        "Nym",
+        "Oleg K.",
+        "Дмитрий Фадеев",
+        "Tanny Tanny",
+        "Helga Northernwind",
+        "Анютик Степанова"
+      ]
     },
     {
       "id": "japan",
