@@ -7,7 +7,7 @@
     "topPadding": 170,
     "columns": 3,
     "longRowsPerCol": 10,
-    "shortRowsPerCol": 8
+    "shortRowsPerCol": 10
   },
   "blocks": [
     {
