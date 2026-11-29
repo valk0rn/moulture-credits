@@ -64,7 +64,18 @@
       pointer-events: none;
     }
 
-    /* Широкий мягкий цветной ореол почти до краёв кадра */
+    @keyframes auraPulse {
+      0%, 100% {
+        opacity: 0.76;
+        transform: scale(0.97);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+    }
+
+    /* Широкий насыщенный медленно пульсирующий ореол почти до краёв кадра */
     .short-aura {
       position: absolute;
       left: 1%;
@@ -73,6 +84,8 @@
       height: 700px;
       border-radius: 50%;
       pointer-events: none;
+      animation: auraPulse 4.6s ease-in-out infinite;
+      will-change: transform, opacity;
     }
 
     /* Подпись тира над колонками (Story Regular, по центру) */
@@ -349,19 +362,19 @@
     const SHORT_THEMES = {
       multuristy: {
         subtitleColor: '#48f2ff',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 175, 255, 0.30) 0%, rgba(0, 120, 225, 0.16) 55%, rgba(0, 0, 0, 0) 92%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 195, 255, 0.45) 0%, rgba(0, 130, 255, 0.24) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       multiplex: {
         subtitleColor: '#eef55e',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 45, 0.27) 0%, rgba(210, 185, 30, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 0, 0.41) 0%, rgba(235, 190, 0, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       multprivet: {
         subtitleColor: '#60ff8a',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(35, 230, 100, 0.26) 0%, rgba(20, 170, 80, 0.13) 55%, rgba(0, 0, 0, 0) 92%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 245, 95, 0.39) 0%, rgba(0, 195, 70, 0.20) 55%, rgba(0, 0, 0, 0) 92%)'
       },
       japan: {
         subtitleColor: '#cc5aaf',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(235, 65, 165, 0.28) 0%, rgba(180, 40, 125, 0.14) 55%, rgba(0, 0, 0, 0) 92%)'
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 30, 160, 0.42) 0%, rgba(210, 15, 130, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
       }
     };
 
