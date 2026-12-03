@@ -364,41 +364,53 @@
       return bytes.buffer;
     }
 
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      return audioCtx;
+    }
+
     function updateSoundHint() {
       if (!soundHint) return;
       if (audioCtx && audioCtx.state === 'running') {
         soundHint.classList.remove('is-shown');
-      } else if (audioReady && phase === 'idle') {
+      } else if (phase === 'idle') {
         soundHint.classList.add('is-shown');
       }
     }
 
+    // Декодирует оба трека без блокирующего await audioCtx.resume() (в Chrome resume() без клика висит вечно!)
     function initAudio() {
       if (audioInitPromise) return audioInitPromise;
       audioInitPromise = (async () => {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return false;
-          audioCtx = new AudioCtx();
+          const ctx = ensureAudioContext();
+          if (!ctx) return false;
           const [bBuf, wBuf] = await Promise.all([
-            audioCtx.decodeAudioData(b64ToArrayBuffer(BG_AUDIO_B64)),
-            audioCtx.decodeAudioData(b64ToArrayBuffer(WIN_AUDIO_B64))
+            ctx.decodeAudioData(b64ToArrayBuffer(BG_AUDIO_B64)),
+            ctx.decodeAudioData(b64ToArrayBuffer(WIN_AUDIO_B64))
           ]);
           bgBuffer = bBuf;
           winBuffer = wBuf;
           audioReady = true;
 
-          // В OBS autoplay разрешён сразу; в Chrome/Safari может остаться suspended до первого клика
-          if (audioCtx.state === 'suspended') {
-            try { await audioCtx.resume(); } catch (e) {}
-          }
-          if (audioCtx.state === 'running' && phase === 'idle' && !bgSource) {
-            startBgMusic(0.35);
+          if (ctx.state === 'running') {
+            if (phase === 'idle' && !bgSource) startBgMusic(0.35);
+          } else {
+            // Неблокирующая попытка автозапуска (сработает в OBS, не зависнет в Chrome/Safari)
+            ctx.resume().then(() => {
+              if (ctx.state === 'running' && phase === 'idle' && !bgSource) {
+                startBgMusic(0.35);
+              }
+              updateSoundHint();
+            }).catch(() => {});
           }
           updateSoundHint();
           return true;
         } catch (err) {
-          console.warn('Не удалось инициализировать аудио:', err);
+          console.warn('Не удалось декодировать аудио:', err);
           return false;
         }
       })();
@@ -439,7 +451,7 @@
       const gain = audioCtx.createGain();
       const now = audioCtx.currentTime;
       if (fadeInSec && fadeInSec > 0.02) {
-        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.setValueAtTime(0.0, now);
         gain.gain.linearRampToValueAtTime(1.0, now + fadeInSec);
       } else {
         gain.gain.setValueAtTime(1.0, now);
@@ -455,8 +467,27 @@
       updateSoundHint();
     }
 
-    // Надёжный асинхронный запуск второго трека (с гарантированным resume() и диджейским 4-битным кроссфейдом)
+    // Безопасный равномощный (sin/cos) кроссфейд через линейные сегменты — никогда не бросает исключений ни в одном браузере
+    function scheduleEqualPowerRamp(audioParam, startTime, duration, isFadeIn) {
+      const steps = 16;
+      const startVal = isFadeIn ? 0.0 : 1.0;
+      audioParam.setValueAtTime(startVal, startTime);
+      for (let i = 1; i <= steps; i++) {
+        const frac = i / steps;
+        const val = isFadeIn
+          ? Math.sin(frac * Math.PI * 0.5)
+          : Math.cos(frac * Math.PI * 0.5);
+        audioParam.linearRampToValueAtTime(val, startTime + duration * frac);
+      }
+    }
+
     async function triggerBeatMatchedMusic() {
+      // СИНХРОННО будим AudioContext прямо внутри обработчика клика до любого await!
+      const ctx = ensureAudioContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
       await initAudio();
       if (!audioReady || !audioCtx || !winBuffer) return 0;
 
@@ -470,7 +501,7 @@
 
       const now = audioCtx.currentTime;
       const hasBgPlaying = Boolean(bgSource && bgBuffer && bgGain);
-      let delay = 0.06;
+      let delay = 0.05;
 
       if (hasBgPlaying) {
         const dur = bgBuffer.duration || 39.03;
@@ -478,34 +509,20 @@
         const beats = (pos - BG_PHASE_SEC) / BG_BEAT_SEC;
         const nextBeatPos = BG_PHASE_SEC + Math.ceil(beats) * BG_BEAT_SEC;
         delay = nextBeatPos - pos;
-        if (delay < 0.06) delay += BG_BEAT_SEC;
+        if (delay < 0.05) delay += BG_BEAT_SEC;
       }
 
       const switchAt = now + delay;
       const xfadeDur = hasBgPlaying ? (BG_BEAT_SEC * 4) : 0.65;
-
-      // Диджейский equal-power кроссфейд (синус/косинус) с безопасным фоллбэком
-      const steps = 64;
-      const fadeOutCurve = new Float32Array(steps);
-      const fadeInCurve = new Float32Array(steps);
-      for (let i = 0; i < steps; i++) {
-        const x = i / (steps - 1);
-        fadeOutCurve[i] = Math.cos(x * Math.PI * 0.5);
-        fadeInCurve[i] = Math.sin(x * Math.PI * 0.5);
-      }
 
       if (hasBgPlaying) {
         const dyingBg = bgSource;
         const dyingGain = bgGain;
         bgSource = null;
         bgGain = null;
-        try {
-          dyingGain.gain.cancelScheduledValues(now);
-          dyingGain.gain.setValueAtTime(dyingGain.gain.value, switchAt);
-          dyingGain.gain.setValueCurveAtTime(fadeOutCurve, switchAt, xfadeDur);
-        } catch (e) {
-          dyingGain.gain.linearRampToValueAtTime(0.0, switchAt + xfadeDur);
-        }
+        dyingGain.gain.cancelScheduledValues(now);
+        dyingGain.gain.setValueAtTime(dyingGain.gain.value, now);
+        scheduleEqualPowerRamp(dyingGain.gain, switchAt, xfadeDur, false);
         try { dyingBg.stop(switchAt + xfadeDur + 0.08); } catch (e) {}
       }
 
@@ -515,12 +532,7 @@
 
       const wGain = audioCtx.createGain();
       wGain.gain.setValueAtTime(0.0, now);
-      try {
-        wGain.gain.setValueCurveAtTime(fadeInCurve, switchAt, xfadeDur);
-      } catch (e) {
-        wGain.gain.setValueAtTime(0.0, switchAt);
-        wGain.gain.linearRampToValueAtTime(1.0, switchAt + xfadeDur);
-      }
+      scheduleEqualPowerRamp(wGain.gain, switchAt, xfadeDur, true);
 
       wSrc.connect(wGain);
       wGain.connect(audioCtx.destination);
@@ -537,18 +549,18 @@
       return delay;
     }
 
-    // При первом клике в любом месте обычного браузера включаем фоновую музыку (если ещё не нажата кнопка розыгрыша)
-    async function unlockAudioOnGesture(ev) {
+    // Синхронное пробуждение звука при первом клике/нажатии клавиши в обычном браузере
+    function unlockAudioOnGesture(ev) {
       if (ev && ev.target && ev.target.closest && ev.target.closest('#draw-btn')) return;
-      await initAudio();
-      if (!audioCtx) return;
-      if (audioCtx.state === 'suspended') {
-        try { await audioCtx.resume(); } catch (e) {}
-      }
-      if (audioCtx.state === 'running' && phase === 'idle' && !bgSource) {
-        startBgMusic(0.35);
-      }
-      updateSoundHint();
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const resumePromise = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+      Promise.all([initAudio(), resumePromise]).then(() => {
+        if (ctx.state === 'running' && phase === 'idle' && !bgSource && audioReady) {
+          startBgMusic(0.35);
+        }
+        updateSoundHint();
+      }).catch(() => {});
     }
     window.addEventListener('pointerdown', unlockAudioOnGesture, { passive: true });
     window.addEventListener('keydown', unlockAudioOnGesture, { passive: true });
