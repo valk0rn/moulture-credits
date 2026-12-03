@@ -189,7 +189,29 @@
     }
 
     #winner-wrap.is-visible .winner-name {
-      animation: winnerBreath 4.8s ease-in-out infinite;
+      animation: winnerBreath 4.8s ease-in-out 0.75s infinite;
+    }
+
+    .winner-sub {
+      font-family: 'Story Regular', sans-serif;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      margin-top: 24px;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 260ms ease-out 0s, transform 260ms ease-out 0s;
+      will-change: opacity, transform;
+    }
+
+    #winner-wrap.is-visible .winner-sub {
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        opacity 1150ms cubic-bezier(0.22, 1, 0.36, 1) 4s,
+        transform 1150ms cubic-bezier(0.22, 1, 0.36, 1) 4s;
     }
   </style>
 </head>
@@ -206,6 +228,7 @@
       <div id="winner-wrap" aria-live="assertive">
         <div class="winner-label">Победитель розыгрыша</div>
         <div class="winner-name" id="winner-name"></div>
+        <div class="winner-sub" id="winner-sub"></div>
       </div>
     </div>
   </div>
@@ -213,6 +236,7 @@
   <script>
     const FALLBACK_NAMES = ["AfkThenBack", "Akiranime", "Aleksandr Tugunov", "Anngr", "Artem Krivosheev", "Bailing Baker", "BonAntonio", "Bricoleur", "Cheetamaru", "CobaltCat", "Cosminog", "Denis Ushakov", "Dmitry Burmak", "Doctor Eleven", "Edward Lancaster", "Eraserstp", "Felion", "Gaw", "GeoKorf Digging Geo Art", "Gerbel Newt", "GrafDe", "Grey Fox", "Hemul Hemulchik", "Inspetor_Gino_NT", "Ivan Haustov", "Jinatar", "Joxter", "Kamil", "Kensuke", "Key Bud", "Kiki Fantaji", "Kinoomich", "Kirill mrcatmann", "Kudzilla", "Lars_goblin", "Liubov Sychev", "Longman", "M V.H.", "Maker 3D", "Max Cher", "MaximK", "Michael Rybakov", "Mike Bykov", "Mikhail Koulikov", "Musicien du Fort", "Nikita Strelnikov", "Nikolay Verin", "No Name", "Oleg K.", "P_light", "Phaelot", "Pieonear", "Privaron Espada", "Reed Red", "Segamega", "Sei Mikoto", "Sergei Surovsev", "Shinka_Renko", "Syxofrykt Ali", "Takumi", "Tatsuya_S", "Tvirly", "Urobarbos", "Vandal Vandalovich", "Vlad Kos", "Wady Yeti", "Warlock", "alex_van_gee", "ama1701", "anon", "boris rusov", "daemith", "frhead", "gohdan", "kokoko", "lulutyan", "melan_holic", "nk_pit", "normapoop", "pfomrak", "sigillis", "teionefive", "tristendoroid", "trolleway", "uupho", "Александр Бугаев", "Александр К.", "Александр Лисовский", "Алексей", "Алексей Басыров", "Арсений Шамуратов", "Артемий", "Бадьяновый Адмирал", "Вениамин Козявкич мл.", "Виталий Шадрин", "Данил Булканов", "Даня Анохин", "Денис Степанов", "Дмитрий Кустов", "Евгений", "Евгений Тареев", "Игорь", "Игорь Кащеев", "Иероним К.", "Капитан Пирс", "Киба", "Кирилл", "Кирилл Селиванов", "Ковриксан", "Максим Чижов", "Светлана", "Семён Костин", "Сергей Чеботарев", "Станислав", "Станислав Котельников", "Ясен Пень", "айрат гайнуллин", "рик батти", "Ｍａｅｔｅｌ姫", "Koni Pettilä", "Marina Ivanova", "melisan", "Michael Pishchagin", "Nym", "Vovan", "Deku Skrab", "Александр Касперович", "Дмитрий Фадеев", "Tanny Tanny", "Helga Northernwind", "Анютик Степанова", "Андрей Лепендин", "Дарья Марышева"];
     const FALLBACK_TIERS = {"gaw": "multprivet", "lars_goblin": "multprivet", "kamil": "multprivet", "санни йадав": "multprivet", "felion": "multprivet", "nikolay verin": "multprivet", "liubov sychev": "multprivet", "musicien du fort": "multprivet", "ｍａｅｔｅｌ姫": "multprivet", "urobarbos": "multprivet", "арсений захарченко": "multprivet", "светлана": "multprivet", "crunchyyy": "multprivet", "алексей басыров": "multprivet", "станислав": "multprivet", "dmitry burmak": "multprivet", "бадьяновый адмирал": "multprivet", "рик батти": "multprivet", "navi onon": "multiplex", "nym": "multprivet", "oleg k.": "multprivet", "marina ivanova": "multprivet", "michael pishchagin": "multprivet", "анютик степанова": "multprivet", "дмитрий фадеев": "multprivet", "александр лисовский": "multprivet", "данил булканов": "multiplex", "ясен пень": "multiplex", "bonantonio": "multiplex", "maximk": "multiplex", "eraserstp": "multiplex", "inspetor_gino_nt": "multiplex", "александр к.": "multiplex", "dmc13tm": "multiplex", "denis ushakov": "multiplex", "phaelot": "multiplex", "капитан пирс": "multiplex", "max cher": "multiplex", "lulutyan": "multiplex", "alex_van_gee": "multiplex", "дмитрий кустов": "multiplex", "вениамин козявкич (мл.)": "multiplex", "cweez": "multiplex", "виталий шадрин": "multiplex", "kensuke": "multuristy", "trolleway": "multiplex", "евгений тареев": "multiplex", "max grishin": "multiplex", "ama1701": "multiplex", "vlad kos": "multiplex", "tvirly": "multiplex", "p_light": "multiplex", "kiki fantaji": "multiplex", "bricoleur": "multiplex", "kudzilla": "multiplex", "lit": "multiplex", "кирилл селиванов": "multiplex", "mikhail koulikov": "multiplex", "koni pettila": "multiplex", "александр касперович": "multiplex", "deku skrab": "multiplex", "tatsuya_s": "multuristy", "nikita strelnikov": "multuristy", "grafde": "multuristy", "warlock": "multuristy", "денис степанов": "multuristy", "семён костин": "multuristy", "иероним к.": "multuristy", "арсений шамуратов": "multuristy", "privaron espada": "multuristy", "игорь кащеев": "multuristy", "pieonear": "multuristy", "cobaltcat": "multuristy", "m v.h.": "multuristy", "cheetamaru": "multuristy", "jinatar": "multuristy", "kokoko": "multuristy", "kirill [mrcatmann]": "multuristy", "key bud": "multuristy", "artem krivosheev": "multuristy", "gerbel newt": "multuristy", "akiranime": "multuristy", "telonefive": "multuristy", "mike bykov": "multuristy", "bailing baker": "multuristy", "doctor eleven": "multuristy", "pfomrak": "multuristy", "cosminog": "multuristy", "melisan": "multuristy", "vovan": "multuristy"};
+    const FALLBACK_META = {"afkthenback": {"platform": "boosty", "tier": "sotka"}, "akiranime": {"platform": "boosty", "tier": "multuristy"}, "aleksandr tugunov": {"platform": "boosty", "tier": "sotka"}, "anngr": {"platform": "boosty", "tier": "sotka"}, "artem krivosheev": {"platform": "boosty", "tier": "multuristy"}, "bailing baker": {"platform": "boosty", "tier": "multuristy"}, "bonantonio": {"platform": "boosty", "tier": "multiplex"}, "bricoleur": {"platform": "boosty", "tier": "multiplex"}, "cheetamaru": {"platform": "boosty", "tier": "multuristy"}, "cobaltcat": {"platform": "boosty", "tier": "multuristy"}, "cosminog": {"platform": "boosty", "tier": "multuristy"}, "denis ushakov": {"platform": "boosty", "tier": "multiplex"}, "dmitry burmak": {"platform": "boosty", "tier": "multprivet"}, "doctor eleven": {"platform": "boosty", "tier": "multuristy"}, "edward lancaster": {"platform": "boosty", "tier": "sotka"}, "eraserstp": {"platform": "boosty", "tier": "multiplex"}, "felion": {"platform": "boosty", "tier": "multprivet"}, "gaw": {"platform": "boosty", "tier": "multprivet"}, "geokorf digging geo art": {"platform": "boosty", "tier": "sotka"}, "gerbel newt": {"platform": "boosty", "tier": "multuristy"}, "grafde": {"platform": "boosty", "tier": "multuristy"}, "grey fox": {"platform": "boosty", "tier": "sotka"}, "hemul hemulchik": {"platform": "boosty", "tier": "sotka"}, "inspetor_gino_nt": {"platform": "boosty", "tier": "multiplex"}, "ivan haustov": {"platform": "boosty", "tier": "sotka"}, "jinatar": {"platform": "boosty", "tier": "multuristy"}, "joxter": {"platform": "boosty", "tier": "sotka"}, "kamil": {"platform": "boosty", "tier": "multprivet"}, "kensuke": {"platform": "boosty", "tier": "multuristy"}, "key bud": {"platform": "boosty", "tier": "multuristy"}, "kiki fantaji": {"platform": "boosty", "tier": "multiplex"}, "kinoomich": {"platform": "boosty", "tier": "sotka"}, "kirill mrcatmann": {"platform": "boosty", "tier": "multuristy"}, "kudzilla": {"platform": "boosty", "tier": "multiplex"}, "lars_goblin": {"platform": "boosty", "tier": "multprivet"}, "liubov sychev": {"platform": "boosty", "tier": "multprivet"}, "longman": {"platform": "boosty", "tier": "sotka"}, "m v.h.": {"platform": "boosty", "tier": "multuristy"}, "maker 3d": {"platform": "boosty", "tier": "sotka"}, "max cher": {"platform": "boosty", "tier": "multiplex"}, "maximk": {"platform": "boosty", "tier": "multiplex"}, "michael rybakov": {"platform": "boosty", "tier": "multprivet"}, "mike bykov": {"platform": "boosty", "tier": "multuristy"}, "mikhail koulikov": {"platform": "patreon", "tier": "multiplex"}, "musicien du fort": {"platform": "boosty", "tier": "multprivet"}, "nikita strelnikov": {"platform": "boosty", "tier": "multuristy"}, "nikolay verin": {"platform": "boosty", "tier": "multprivet"}, "no name": {"platform": "boosty", "tier": "sotka"}, "oleg k.": {"platform": "patreon", "tier": "multprivet"}, "p_light": {"platform": "boosty", "tier": "multiplex"}, "phaelot": {"platform": "boosty", "tier": "multiplex"}, "pieonear": {"platform": "boosty", "tier": "multuristy"}, "privaron espada": {"platform": "boosty", "tier": "multuristy"}, "reed red": {"platform": "boosty", "tier": "sotka"}, "segamega": {"platform": "boosty", "tier": "sotka"}, "sei mikoto": {"platform": "boosty", "tier": "sotka"}, "sergei surovsev": {"platform": "boosty", "tier": "sotka"}, "shinka_renko": {"platform": "boosty", "tier": "sotka"}, "syxofrykt ali": {"platform": "boosty", "tier": "sotka"}, "takumi": {"platform": "boosty", "tier": "sotka"}, "tatsuya_s": {"platform": "boosty", "tier": "multuristy"}, "tvirly": {"platform": "boosty", "tier": "multiplex"}, "urobarbos": {"platform": "boosty", "tier": "multprivet"}, "vandal vandalovich": {"platform": "boosty", "tier": "sotka"}, "vlad kos": {"platform": "boosty", "tier": "sotka"}, "wady yeti": {"platform": "boosty", "tier": "sotka"}, "warlock": {"platform": "boosty", "tier": "multuristy"}, "alex_van_gee": {"platform": "boosty", "tier": "multprivet"}, "ama1701": {"platform": "boosty", "tier": "multiplex"}, "anon": {"platform": "boosty", "tier": "sotka"}, "boris rusov": {"platform": "boosty", "tier": "sotka"}, "daemith": {"platform": "boosty", "tier": "multprivet"}, "frhead": {"platform": "boosty", "tier": "sotka"}, "gohdan": {"platform": "boosty", "tier": "sotka"}, "kokoko": {"platform": "boosty", "tier": "multuristy"}, "lulutyan": {"platform": "boosty", "tier": "multiplex"}, "melan_holic": {"platform": "boosty", "tier": "multprivet"}, "nk_pit": {"platform": "boosty", "tier": "multiplex"}, "normapoop": {"platform": "boosty", "tier": "sotka"}, "pfomrak": {"platform": "boosty", "tier": "multuristy"}, "sigillis": {"platform": "boosty", "tier": "sotka"}, "teionefive": {"platform": "boosty", "tier": "multuristy"}, "tristendoroid": {"platform": "boosty", "tier": "sotka"}, "trolleway": {"platform": "boosty", "tier": "multiplex"}, "uupho": {"platform": "boosty", "tier": "sotka"}, "александр бугаев": {"platform": "boosty", "tier": "sotka"}, "александр к.": {"platform": "boosty", "tier": "multiplex"}, "александр лисовский": {"platform": "boosty", "tier": "multprivet"}, "алексей": {"platform": "boosty", "tier": "sotka"}, "алексей басыров": {"platform": "boosty", "tier": "multprivet"}, "арсений шамуратов": {"platform": "boosty", "tier": "multuristy"}, "артемий": {"platform": "boosty", "tier": "sotka"}, "бадьяновый адмирал": {"platform": "boosty", "tier": "multprivet"}, "вениамин козявкич мл.": {"platform": "boosty", "tier": "multiplex"}, "виталий шадрин": {"platform": "boosty", "tier": "multiplex"}, "данил булканов": {"platform": "boosty", "tier": "multiplex"}, "даня анохин": {"platform": "boosty", "tier": "sotka"}, "денис степанов": {"platform": "boosty", "tier": "multuristy"}, "дмитрий кустов": {"platform": "boosty", "tier": "multiplex"}, "евгений": {"platform": "boosty", "tier": "sotka"}, "евгений тареев": {"platform": "boosty", "tier": "multiplex"}, "игорь": {"platform": "boosty", "tier": "sotka"}, "игорь кащеев": {"platform": "boosty", "tier": "multuristy"}, "иероним к.": {"platform": "boosty", "tier": "multuristy"}, "капитан пирс": {"platform": "boosty", "tier": "multiplex"}, "киба": {"platform": "boosty", "tier": "sotka"}, "кирилл": {"platform": "boosty", "tier": "sotka"}, "кирилл селиванов": {"platform": "boosty", "tier": "multiplex"}, "ковриксан": {"platform": "boosty", "tier": "sotka"}, "максим чижов": {"platform": "boosty", "tier": "sotka"}, "светлана": {"platform": "boosty", "tier": "multprivet"}, "семён костин": {"platform": "boosty", "tier": "multuristy"}, "сергей чеботарев": {"platform": "boosty", "tier": "multprivet"}, "станислав": {"platform": "boosty", "tier": "multprivet"}, "станислав котельников": {"platform": "boosty", "tier": "sotka"}, "ясен пень": {"platform": "boosty", "tier": "multiplex"}, "айрат гайнуллин": {"platform": "boosty", "tier": "sotka"}, "рик батти": {"platform": "boosty", "tier": "multprivet"}, "ｍａｅｔｅｌ姫": {"platform": "boosty", "tier": "multprivet"}, "koni pettilä": {"platform": "patreon", "tier": "multiplex"}, "marina ivanova": {"platform": "patreon", "tier": "multprivet"}, "melisan": {"platform": "patreon", "tier": "multuristy"}, "michael pishchagin": {"platform": "patreon", "tier": "multprivet"}, "nym": {"platform": "patreon", "tier": "multprivet"}, "vovan": {"platform": "patreon", "tier": "multuristy"}, "deku skrab": {"platform": "vk", "tier": "multiplex"}, "александр касперович": {"platform": "vk", "tier": "multiplex"}, "дмитрий фадеев": {"platform": "vk", "tier": "multprivet"}, "tanny tanny": {"platform": "vk", "tier": "multprivet"}, "helga northernwind": {"platform": "vk", "tier": "multprivet"}, "анютик степанова": {"platform": "vk", "tier": "multprivet"}, "андрей лепендин": {"platform": "vk", "tier": "sotka"}, "дарья марышева": {"platform": "vk", "tier": "sotka"}};
 
     const params = new URLSearchParams(window.location.search);
     if (params.get('bg') === 'transparent') {
@@ -251,6 +275,7 @@
     const drawBtn = document.getElementById('draw-btn');
     const winnerWrap = document.getElementById('winner-wrap');
     const winnerNameEl = document.getElementById('winner-name');
+    const winnerSubEl = document.getElementById('winner-sub');
 
     function fitStage() {
       const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
@@ -262,10 +287,29 @@
     // Список участников и карта их тиров (имя в нижнем регистре -> tierId)
     let poolNames = FALLBACK_NAMES.length ? [...FALLBACK_NAMES] : ['Moulture'];
     let tierByName = Object.assign({}, FALLBACK_TIERS);
+    let metaByName = Object.assign({}, FALLBACK_META);
     let lastHandledDrawId = 0;
 
     function getTierForName(name) {
-      return tierByName[String(name || '').trim().toLowerCase()] || 'sotka';
+      const k = String(name || '').trim().toLowerCase();
+      if (metaByName[k] && metaByName[k].tier) return metaByName[k].tier;
+      return tierByName[k] || 'sotka';
+    }
+
+    function buildWinnerSubtitle(name) {
+      const k = String(name || '').trim().toLowerCase();
+      const meta = metaByName[k] || {};
+      const tier = meta.tier || getTierForName(name);
+      let platformText = '';
+      if (meta.platform === 'boosty') platformText = 'с Boosty';
+      else if (meta.platform === 'patreon') platformText = 'с Patreon';
+      else if (meta.platform === 'vk') platformText = 'из VK Donut';
+
+      const prefix = platformText ? `Наш спонсор ${platformText}` : 'Наш спонсор';
+      if (tier === 'multuristy') return `${prefix} уровня «Мультурист/Мультуристка»`;
+      if (tier === 'multiplex') return `${prefix} уровня «Мультиплекс»`;
+      if (tier === 'multprivet') return `${prefix} уровня «Мульт-привет»`;
+      return `${prefix} базового уровня «Сотка»`;
     }
 
     // Встроенные сжатые аудиотреки (AAC 64 кбит/с стерео)
@@ -439,9 +483,9 @@
     let phase = 'idle';
     let spinStartedAt = 0;
     let pendingWinner = '';
-    const SPIN_DURATION = 6.05;  // Плавный разгон и спираль под 3-секундный диджейский переход + нарастание
-    const FLASH_PEAK = 6.20;     // Точный оркестровый пик второго трека (6.20 с) -> вспышка и имя победителя
-    const FLASH_END = 7.35;      // Мягкое растворение белой вспышки (с)
+    const SPIN_DURATION = 11.95; // Кинематографичный разгон и закручивание в спираль до главной кульминации
+    const FLASH_PEAK = 12.15;    // Главный оркестровый пик второго трека (12.15 с) -> вспышка и имя победителя
+    const FLASH_END = 13.35;     // Мягкое растворение белой вспышки (с)
 
     // 3D-частицы слов для тоннеля (буфер 1280x720 + кэш предразмытых спрайтов = стабильные 60fps)
     const CW = 1280;
@@ -593,6 +637,10 @@
         labelEl.style.textShadow = `0 0 18px ${style.glow}, 0 4px 16px rgba(0, 0, 0, 0.55)`;
       }
 
+      if (winnerSubEl) {
+        winnerSubEl.textContent = buildWinnerSubtitle(name);
+      }
+
       winnerWrap.classList.add('is-visible');
     }
 
@@ -630,6 +678,9 @@
           }
         });
         tierByName = freshTiers;
+        if (data.bookRaffle && data.bookRaffle.meta && typeof data.bookRaffle.meta === 'object') {
+          metaByName = data.bookRaffle.meta;
+        }
         if (data.bookRaffle && Array.isArray(data.bookRaffle.names) && data.bookRaffle.names.length) {
           poolNames = data.bookRaffle.names;
           warmSpriteCache();
@@ -675,7 +726,7 @@
       if (phase === 'spinning') {
         const t = Math.max(0, (now - spinStartedAt) / 1000);
 
-        if (t > 2.1) {
+        if (t > 5.1) {
           drawBtnWrap.classList.add('is-hidden');
         }
 
@@ -684,28 +735,35 @@
           const accel = p * p * (2.2 - 1.2 * p);
           speed = 210 + accel * 1350;
           spiralSpeed = (p * p) * 3.5;
-        } else {
+        } else if (t < FLASH_PEAK) {
           speed = 1560;
-          spiralSpeed = 3.7;
+          spiralSpeed = 3.5;
+        } else {
+          // Ровно с пика вспышки (под покровом белого света) вихрь плавно тормозит до спокойного режима
+          const dp = Math.min(1, (t - FLASH_PEAK) / (FLASH_END - FLASH_PEAK));
+          const decel = Math.pow(1 - dp, 3); // Быстрый мягкий сброс под вспышкой без заметного скачка
+          speed = 105 + (1560 - 105) * decel;
+          spiralSpeed = 0.14 + (3.5 - 0.14) * decel;
         }
 
         if (t >= SPIN_DURATION - 0.35 && t <= FLASH_END) {
           if (t < FLASH_PEAK) {
             const fp = (t - (SPIN_DURATION - 0.35)) / (FLASH_PEAK - (SPIN_DURATION - 0.35));
             const ease = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, fp)));
-            flashLayer.style.opacity = (ease * 0.94).toFixed(4);
+            flashLayer.style.opacity = (ease * 0.96).toFixed(4);
           } else {
             if (!winnerWrap.classList.contains('is-visible')) {
               showWinner(pendingWinner);
             }
             const fp = (t - FLASH_PEAK) / (FLASH_END - FLASH_PEAK);
             const ease = 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, fp)));
-            flashLayer.style.opacity = ((1 - ease) * 0.94).toFixed(4);
-            tunnelOpacity = 0.25 + 0.75 * (1 - ease);
+            flashLayer.style.opacity = ((1 - ease) * 0.96).toFixed(4);
+            tunnelOpacity = 0.24 + 0.76 * (1 - ease);
           }
         }
 
         if (t > FLASH_END) {
+          tunnelOpacity = 0.24;
           flashLayer.style.opacity = '0';
           phase = 'winner';
         }
@@ -751,10 +809,11 @@
         const dh = p.sprite.h * drawScale;
 
         ctx.globalAlpha = alpha;
-        if (spiralSpeed > 0.2) {
+        const tilt = spiralSpeed > 0.002 ? Math.sin(p.angle) * Math.min(0.28, spiralSpeed * 0.07) : 0;
+        if (Math.abs(tilt) > 0.001) {
           ctx.save();
           ctx.translate(sx, sy);
-          ctx.rotate(Math.sin(p.angle) * Math.min(0.28, spiralSpeed * 0.07));
+          ctx.rotate(tilt);
           ctx.drawImage(p.sprite.canvas, -dw * 0.5, -dh * 0.5, dw, dh);
           ctx.restore();
         } else {
