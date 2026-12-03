@@ -437,11 +437,13 @@
     const CH = 720;
     const CX = CW / 2;
     const CY = CH / 2;
-    const MAX_Z = 1400;
-    const MIN_Z = 70;
-    const FOCAL = 310;
-    const PARTICLE_COUNT = 48;
+    const MAX_Z = 7600;
+    const MIN_Z = 160;
+    const FOCAL = 460;
+    const PARTICLE_COUNT = 88;
+    const WARP_EXTRA_COUNT = 352; // +352 при разгоне = 440 (ровно x5 от базовых 88)
     const particles = [];
+    const warpParticles = [];
 
     // Кэш предрендеренных спрайтов с мягким размытием и ореолом цвета тира (считается 1 раз при загрузке!)
     const spriteCache = new Map();
@@ -503,24 +505,46 @@
       return buildSprite(poolNames[idx] || 'Moulture');
     }
 
+    const CYLINDER_RADIUS = 480;
+
     function spawnParticle(initial) {
+      // Хаотичный поток с равномерным заполнением всего 16:9 кадра (без пустых зон по бокам и краям)
       const angle = Math.random() * Math.PI * 2;
-      const radius = 125 + Math.random() * 310;
-      const z = initial ? (MIN_Z + Math.random() * (MAX_Z - MIN_Z)) : (MAX_Z * (0.98 + Math.random() * 0.08));
+      const flatRadius = 190 + Math.random() * 760;
+      const cylRadius = CYLINDER_RADIUS + (Math.random() - 0.5) * 44;
+      // Нелинейная начальная глубина, чтобы имена сразу равномерно покрывали и центр, и периферию экрана
+      const z = initial
+        ? (MIN_Z + Math.pow(Math.random(), 1.6) * (MAX_Z - MIN_Z))
+        : (MAX_Z * (0.94 + Math.random() * 0.12));
       return {
         sprite: randomSprite(),
         angle,
-        radius,
+        flatRadius,
+        radius: cylRadius,
         z,
-        sizeMul: 0.72 + Math.random() * 0.45
+        sizeMul: 0.85 + Math.random() * 0.30
+      };
+    }
+
+    function spawnWarpParticle(initial) {
+      return {
+        sprite: randomSprite(),
+        angle: Math.random() * Math.PI * 2,
+        radius: CYLINDER_RADIUS + (Math.random() - 0.5) * 90,
+        z: initial ? (MIN_Z + Math.random() * (MAX_Z - MIN_Z)) : (MAX_Z * (0.94 + Math.random() * 0.12)),
+        sizeMul: 0.65 + Math.random() * 0.45
       };
     }
 
     function initParticles() {
       warmSpriteCache();
       particles.length = 0;
+      warpParticles.length = 0;
       for (let i = 0; i < PARTICLE_COUNT; i++) {
         particles.push(spawnParticle(true));
+      }
+      for (let i = 0; i < WARP_EXTRA_COUNT; i++) {
+        warpParticles.push(spawnWarpParticle(true));
       }
     }
 
@@ -665,8 +689,8 @@
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
 
-      let speed = 210;
-      let spiralSpeed = 0;
+      let speed = 290;
+      let warpBlend = 0; // 0 = имена летят прямо на зрителя, 1 = 3D-перспектива по стенкам цилиндра
       let tunnelOpacity = 1;
 
       if (phase === 'spinning') {
@@ -678,18 +702,21 @@
 
         if (t <= SPIN_DURATION) {
           const p = Math.min(1, t / SPIN_DURATION);
+          // Плавное искривление пространства из прямого полёта в 3D-цилиндр за первые 4.2 секунды
+          const wt = Math.min(1, t / 4.2);
+          warpBlend = wt * wt * (3 - 2 * wt);
+          // Плавное ускорение гиперпролёта
           const accel = p * p * (2.2 - 1.2 * p);
-          speed = 210 + accel * 1350;
-          spiralSpeed = (p * p) * 3.5;
+          speed = 290 + accel * 6600;
         } else if (t < FLASH_PEAK) {
-          speed = 1560;
-          spiralSpeed = 3.5;
+          warpBlend = 1;
+          speed = 6890;
         } else {
-          // Ровно с пика вспышки (под покровом белого света) вихрь плавно тормозит до спокойного режима
+          // Под белой вспышкой плавно возвращаем пространство в спокойный прямой полёт
           const dp = Math.min(1, (t - FLASH_PEAK) / (FLASH_END - FLASH_PEAK));
-          const decel = Math.pow(1 - dp, 3); // Быстрый мягкий сброс под вспышкой без заметного скачка
-          speed = 105 + (1560 - 105) * decel;
-          spiralSpeed = 0.14 + (3.5 - 0.14) * decel;
+          const decel = Math.pow(1 - dp, 3);
+          warpBlend = decel;
+          speed = 155 + (6890 - 155) * decel;
         }
 
         if (t >= SPIN_DURATION - 0.35 && t <= FLASH_END) {
@@ -710,62 +737,167 @@
 
         if (t > FLASH_END) {
           tunnelOpacity = 0.24;
+          warpBlend = 0;
           flashLayer.style.opacity = '0';
           phase = 'winner';
         }
       } else if (phase === 'winner') {
-        speed = 105;
-        spiralSpeed = 0.14;
+        speed = 155;
+        warpBlend = 0;
         tunnelOpacity = 0.24;
       }
 
       ctx.clearRect(0, 0, CW, CH);
 
+      const SLICES = 8;
+
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.z -= speed * dt;
-        if (spiralSpeed > 0) {
-          const depthFactor = 0.65 + (p.z / MAX_Z) * 0.8;
-          p.angle += spiralSpeed * depthFactor * dt;
-        }
 
-        if (p.z <= MIN_Z) {
+        const wordDepth = Math.min(340, Math.max(150, p.sprite.w * 0.62));
+        if (p.z + wordDepth <= MIN_Z) {
           const fresh = spawnParticle(false);
           p.sprite = fresh.sprite;
           p.angle = fresh.angle;
+          p.flatRadius = fresh.flatRadius;
           p.radius = fresh.radius;
           p.z = fresh.z;
           p.sizeMul = fresh.sizeMul;
         }
 
-        const scale = FOCAL / p.z;
-        const sx = CX + Math.cos(p.angle) * p.radius * scale;
-        const sy = CY + Math.sin(p.angle) * p.radius * scale;
+        const zNear = p.z;
+        const zFar = p.z + wordDepth;
+        const zMid = (zNear + zFar) * 0.5;
+        if (zMid <= 70) continue;
 
-        if (sx < -260 || sx > CW + 260 || sy < -120 || sy > CH + 120) continue;
-
-        const depthNorm = Math.max(0, Math.min(1, 1 - (p.z - MIN_Z) / (MAX_Z - MIN_Z)));
-        const inT = Math.min(1, depthNorm / 0.48);
+        const depthNorm = Math.max(0, Math.min(1, 1 - (zMid - MIN_Z) / (MAX_Z - MIN_Z)));
+        // Мягко проявляем имена прямо из самой центральной точки (уже с первых 20% глубины)
+        const inT = Math.min(1, depthNorm / 0.22);
         const fadeIn = inT * inT * (3 - 2 * inT);
-        const outT = Math.min(1, (1 - depthNorm) / 0.22);
+        const outT = Math.min(1, (1 - depthNorm) / 0.10);
         const fadeOut = outT * outT * (3 - 2 * outT);
-        const alpha = fadeIn * fadeOut * 0.58 * tunnelOpacity;
+        const alpha = fadeIn * fadeOut * 0.74 * tunnelOpacity;
         if (alpha <= 0.01) continue;
 
-        const drawScale = Math.max(0.18, Math.min(1.65, scale * p.sizeMul));
-        const dw = p.sprite.w * drawScale;
-        const dh = p.sprite.h * drawScale;
+        // Стягиваем радиус строго в центральную точку при depthNorm -> 0 (без «дыры» в центре)
+        const centerPinch = Math.min(1, depthNorm / 0.18);
+        const pinchEase = centerPinch * (2 - centerPinch);
+        const baseRadius = p.flatRadius + (p.radius - p.flatRadius) * warpBlend;
+        const effRadius = baseRadius * pinchEase;
 
+        const scaleMid = FOCAL / zMid;
+        const rMid = effRadius * scaleMid;
+        const aspectX = 1.42 - 0.42 * warpBlend; // Равномерно заполняет широкий 16:9 кадр в спокойном режиме
+        const fx = CX + Math.cos(p.angle) * rMid * aspectX;
+        const fy = CY + Math.sin(p.angle) * rMid;
+        // На начальном и финальном этапах (прямой полёт) делаем имена заметно крупнее
+        const flatW = p.sprite.w * scaleMid * p.sizeMul * 1.52;
+        const flatH = p.sprite.h * scaleMid * p.sizeMul * 1.52;
+
+        // Режим 1: спокойный прямой полёт прямо на зрителя (warpBlend = 0)
+        if (warpBlend < 0.002) {
+          if (fx < -300 || fx > CW + 300 || fy < -140 || fy > CH + 140) continue;
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(p.sprite.canvas, fx - flatW * 0.5, fy - flatH * 0.5, flatW, flatH);
+          continue;
+        }
+
+        // Режим 2: плавное искривление пространства в 3D-перспективный цилиндр (warpBlend: 0 -> 1)
+        const cosA = Math.cos(p.angle);
+        const isLeftHalf = cosA < 0;
+        // Нормализуем угол луча строго в [-PI/2 .. +PI/2], чтобы слова мягко поворачивались по кратчайшей дуге
+        let targetRot = Math.atan2(Math.sin(p.angle), cosA);
+        if (targetRot > Math.PI * 0.5) targetRot -= Math.PI;
+        else if (targetRot < -Math.PI * 0.5) targetRot += Math.PI;
+
+        const rMidSigned = isLeftHalf ? -rMid : rMid;
+        const sw = p.sprite.w / SLICES;
+        const sh = p.sprite.h;
+
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate(targetRot * warpBlend);
         ctx.globalAlpha = alpha;
-        const tilt = spiralSpeed > 0.002 ? Math.sin(p.angle) * Math.min(0.28, spiralSpeed * 0.07) : 0;
-        if (Math.abs(tilt) > 0.001) {
+
+        for (let s = 0; s < SLICES; s++) {
+          const u0 = s / SLICES;
+          const u1 = (s + 1) / SLICES;
+          const zs0 = isLeftHalf ? (zNear + (zFar - zNear) * u0) : (zFar + (zNear - zFar) * u0);
+          const zs1 = isLeftHalf ? (zNear + (zFar - zNear) * u1) : (zFar + (zNear - zFar) * u1);
+          if (zs0 <= 60 || zs1 <= 60) continue;
+
+          // Координаты среза в плоском виде vs в 3D-цилиндре (относительно центра слова fx, fy)
+          const x0Flat = (u0 - 0.5) * flatW;
+          const x1Flat = (u1 - 0.5) * flatW;
+          const x0Cyl = (isLeftHalf ? (-effRadius * FOCAL / zs0) : (effRadius * FOCAL / zs0)) - rMidSigned;
+          const x1Cyl = (isLeftHalf ? (-effRadius * FOCAL / zs1) : (effRadius * FOCAL / zs1)) - rMidSigned;
+
+          const x0 = x0Flat + (x0Cyl - x0Flat) * warpBlend;
+          const x1 = x1Flat + (x1Cyl - x1Flat) * warpBlend;
+          const dx = x1 - x0;
+          if (dx <= 0.4) continue;
+
+          const zm = (zs0 + zs1) * 0.5;
+          const dhCyl = sh * (FOCAL / zm) * p.sizeMul * 0.92;
+          const dh = flatH + (dhCyl - flatH) * warpBlend;
+
+          ctx.drawImage(
+            p.sprite.canvas,
+            s * sw, 0, sw, sh,
+            x0, -dh * 0.5, dx + 0.6, dh
+          );
+        }
+
+        ctx.restore();
+      }
+
+      // Дополнительные +352 (итого x5) гиперскоростных имени на стенках цилиндра — плавно проявляются с warpBlend и исчезают под вспышкой
+      if (warpBlend > 0.01) {
+        const stretchBoost = 1.0 + Math.min(2.2, (speed / 3000) * 1.1) * warpBlend;
+        for (let i = 0; i < warpParticles.length; i++) {
+          const wp = warpParticles[i];
+          wp.z -= speed * 1.08 * dt;
+          if (wp.z <= MIN_Z) {
+            const fresh = spawnWarpParticle(false);
+            wp.sprite = fresh.sprite;
+            wp.angle = fresh.angle;
+            wp.radius = fresh.radius;
+            wp.z = fresh.z;
+            wp.sizeMul = fresh.sizeMul;
+          }
+
+          const depthNorm = Math.max(0, Math.min(1, 1 - (wp.z - MIN_Z) / (MAX_Z - MIN_Z)));
+          const inT = Math.min(1, depthNorm / 0.22);
+          const fadeIn = inT * inT * (3 - 2 * inT);
+          const outT = Math.min(1, (1 - depthNorm) / 0.12);
+          const fadeOut = outT * outT * (3 - 2 * outT);
+          const alpha = fadeIn * fadeOut * 0.56 * warpBlend * tunnelOpacity;
+          if (alpha <= 0.01) continue;
+
+          const centerPinch = Math.min(1, depthNorm / 0.18);
+          const effR = wp.radius * centerPinch * (2 - centerPinch);
+          const sc = FOCAL / wp.z;
+          const r = effR * sc;
+          const cosA = Math.cos(wp.angle);
+          const sinA = Math.sin(wp.angle);
+          const wx = CX + cosA * r;
+          const wy = CY + sinA * r;
+          if (wx < -260 || wx > CW + 260 || wy < -140 || wy > CH + 140) continue;
+
+          let rot = Math.atan2(sinA, cosA);
+          if (rot > Math.PI * 0.5) rot -= Math.PI;
+          else if (rot < -Math.PI * 0.5) rot += Math.PI;
+
+          const dw = wp.sprite.w * sc * wp.sizeMul * 0.85 * stretchBoost;
+          const dh = wp.sprite.h * sc * wp.sizeMul * 0.72;
+
           ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(tilt);
-          ctx.drawImage(p.sprite.canvas, -dw * 0.5, -dh * 0.5, dw, dh);
+          ctx.translate(wx, wy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(wp.sprite.canvas, -dw * 0.5, -dh * 0.5, dw, dh);
           ctx.restore();
-        } else {
-          ctx.drawImage(p.sprite.canvas, sx - dw * 0.5, sy - dh * 0.5, dw, dh);
         }
       }
       ctx.globalAlpha = 1;
