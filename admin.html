@@ -813,6 +813,58 @@
     #auth-error.ok { display: block; background: var(--ok-bg); border: 1px solid rgba(4, 155, 125, 0.35); color: #6ee7c8; }
     #auth-error.info { display: block; background: var(--info-bg); border: 1px solid rgba(76, 110, 245, 0.38); color: #a5b8ff; }
 
+    /* Секция 4: Список имён для розыгрышей книг */
+    .raffle-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .raffle-panel textarea {
+      min-height: 200px;
+      resize: vertical;
+      background: var(--surface-input);
+      line-height: 1.55;
+    }
+    .raffle-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 4px;
+    }
+    .raffle-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-raffle {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+      padding: 11px 24px;
+      font-size: var(--text-body);
+      font-weight: 600;
+    }
+    .btn-raffle:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+    }
+    .btn-raffle.is-drawing {
+      background: #e06d1b;
+      border-color: #e06d1b;
+      color: #ffffff;
+    }
+    .raffle-status {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
     @media (max-width: 960px) {
       .import-surface { grid-template-columns: 1fr; }
       .import-cell:nth-child(odd) { border-right: none; }
@@ -1089,6 +1141,28 @@
         </div>
       </div>
     </section>
+
+    <!-- 4. Список имен для розыгрышей книг (все платники, включая Сотку) -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Список имен для розыгрышей книг</h2>
+        <span class="section-note" id="raffle-count">0 чел. (не идёт в титры, включает уровень Сотка)</span>
+      </div>
+      <div class="raffle-panel">
+        <textarea id="ta-raffle" placeholder="Автоматически собирается из Boosty, Patreon и VK Донат (все платные уровни, начиная со 100 р)..."></textarea>
+        <div class="raffle-actions">
+          <div class="block-tools-left">
+            <button type="button" class="text-action" id="btn-raffle-dedupe">Убрать дубли</button>
+            <button type="button" class="text-action" id="btn-raffle-sort">По алфавиту</button>
+            <button type="button" class="text-action" id="btn-raffle-reset">Сбросить розыгрыш</button>
+          </div>
+          <div class="raffle-cta-group">
+            <span class="raffle-status" id="raffle-status"></span>
+            <button type="button" class="btn btn-raffle" id="btn-raffle-draw">Определить победителя</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -1280,7 +1354,144 @@
         "U-U"
       ]
     }
-  ]
+  ],
+  "bookRaffle": {
+    "names": [
+      "AfkThenBack",
+      "Akiranime",
+      "Aleksandr Tugunov",
+      "Anngr",
+      "Artem Krivosheev",
+      "Bailing Baker",
+      "BonAntonio",
+      "Bricoleur",
+      "Cheetamaru",
+      "CobaltCat",
+      "Cosminog",
+      "Denis Ushakov",
+      "Dmitry Burmak",
+      "Doctor Eleven",
+      "Edward Lancaster",
+      "Eraserstp",
+      "Felion",
+      "Gaw",
+      "GeoKorf Digging Geo Art",
+      "Gerbel Newt",
+      "GrafDe",
+      "Grey Fox",
+      "Hemul Hemulchik",
+      "Inspetor_Gino_NT",
+      "Ivan Haustov",
+      "Jinatar",
+      "Joxter",
+      "Kamil",
+      "Kensuke",
+      "Key Bud",
+      "Kiki Fantaji",
+      "Kinoomich",
+      "Kirill mrcatmann",
+      "Kudzilla",
+      "Lars_goblin",
+      "Liubov Sychev",
+      "Longman",
+      "M V.H.",
+      "Maker 3D",
+      "Max Cher",
+      "MaximK",
+      "Michael Rybakov",
+      "Mike Bykov",
+      "Mikhail Koulikov",
+      "Musicien du Fort",
+      "Nikita Strelnikov",
+      "Nikolay Verin",
+      "No Name",
+      "Oleg K.",
+      "P_light",
+      "Phaelot",
+      "Pieonear",
+      "Privaron Espada",
+      "Reed Red",
+      "Segamega",
+      "Sei Mikoto",
+      "Sergei Surovsev",
+      "Shinka_Renko",
+      "Syxofrykt Ali",
+      "Takumi",
+      "Tatsuya_S",
+      "Tvirly",
+      "Urobarbos",
+      "Vandal Vandalovich",
+      "Vlad Kos",
+      "Wady Yeti",
+      "Warlock",
+      "alex_van_gee",
+      "ama1701",
+      "anon",
+      "boris rusov",
+      "daemith",
+      "frhead",
+      "gohdan",
+      "kokoko",
+      "lulutyan",
+      "melan_holic",
+      "nk_pit",
+      "normapoop",
+      "pfomrak",
+      "sigillis",
+      "teionefive",
+      "tristendoroid",
+      "trolleway",
+      "uupho",
+      "Александр Бугаев",
+      "Александр К.",
+      "Александр Лисовский",
+      "Алексей",
+      "Алексей Басыров",
+      "Арсений Шамуратов",
+      "Артемий",
+      "Бадьяновый Адмирал",
+      "Вениамин Козявкич мл.",
+      "Виталий Шадрин",
+      "Данил Булканов",
+      "Даня Анохин",
+      "Денис Степанов",
+      "Дмитрий Кустов",
+      "Евгений",
+      "Евгений Тареев",
+      "Игорь",
+      "Игорь Кащеев",
+      "Иероним К.",
+      "Капитан Пирс",
+      "Киба",
+      "Кирилл",
+      "Кирилл Селиванов",
+      "Ковриксан",
+      "Максим Чижов",
+      "Светлана",
+      "Семён Костин",
+      "Сергей Чеботарев",
+      "Станислав",
+      "Станислав Котельников",
+      "Ясен Пень",
+      "айрат гайнуллин",
+      "рик батти",
+      "Ｍａｅｔｅｌ姫",
+      "Koni Pettilä",
+      "Marina Ivanova",
+      "melisan",
+      "Michael Pishchagin",
+      "Nym",
+      "Vovan",
+      "Deku Skrab",
+      "Александр Касперович",
+      "Дмитрий Фадеев",
+      "Tanny Tanny",
+      "Helga Northernwind",
+      "Анютик Степанова",
+      "Андрей Лепендин",
+      "Дарья Марышева"
+    ]
+  }
 };
     let currentData = JSON.parse(JSON.stringify(DEFAULT_DATA));
     let currentFileSha = null;
@@ -1700,6 +1911,7 @@
         const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ''))));
         currentData = JSON.parse(decoded);
         renderEditors();
+        renderRaffleEditor();
         renderPreviewTabs();
         renderPreview();
         connBadge.textContent = `Подключено: ${repo} (${branch})`;
@@ -1818,6 +2030,7 @@
       const tierRank = { multuristy: 3, multiplex: 2, multprivet: 1 };
       const activeByUser = new Map();
       const allPaidBoostyUsers = new Set();
+      const allPaidBoostyNames = [];
 
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delim);
@@ -1829,6 +2042,9 @@
         const name = (cols[nameIdx] || '').trim();
         const userKey = ((cols[emailIdx] || name) + '').toLowerCase().trim();
         if (userKey && lv !== 'follower') {
+          if (!allPaidBoostyUsers.has(userKey) && name) {
+            allPaidBoostyNames.push(name);
+          }
           allPaidBoostyUsers.add(userKey);
         }
 
@@ -1844,6 +2060,7 @@
         }
       }
       currentData.boostyTotalPaid = allPaidBoostyUsers.size;
+      updateRaffleNames(allPaidBoostyNames, mode);
 
       const buckets = { multuristy: [], multiplex: [], multprivet: [] };
       for (const item of activeByUser.values()) {
@@ -1890,6 +2107,7 @@
       }
 
       const buckets = { multuristy: [], multiplex: [], multprivet: [] };
+      const patreonPaidNames = [];
       let skipped = 0;
 
       for (let i = 1; i < lines.length; i++) {
@@ -1911,6 +2129,9 @@
         }
 
         const tier = tierIdx !== -1 ? (cols[tierIdx] || '').toLowerCase() : '';
+        if (!tier.includes('free')) {
+          patreonPaidNames.push(name);
+        }
         let destId = null;
         if (tier.includes('мультурист') || tier.includes('multurist')) destId = 'multuristy';
         else if (tier.includes('мультиплекс') || tier.includes('multiplex')) destId = 'multiplex';
@@ -1929,6 +2150,7 @@
           : dedupe([...blk.names, ...buckets[id]]);
       });
 
+      updateRaffleNames(patreonPaidNames, mode);
       renderEditors();
       renderPreviewTabs();
       renderPreview();
@@ -1963,6 +2185,7 @@
         }
 
         const buckets = { multuristy: [], multiplex: [], multprivet: [] };
+        const vkPaidNames = [];
         let skipped = 0;
 
         for (let i = 1; i < rows.length; i++) {
@@ -1978,6 +2201,9 @@
             amount = amount / 12;
           }
 
+          if (amount > 0) {
+            vkPaidNames.push(name);
+          }
           if (amount < 200) {
             skipped++;
             continue;
@@ -1998,6 +2224,7 @@
             : dedupe([...blk.names, ...buckets[id]]);
         });
 
+        updateRaffleNames(vkPaidNames, mode);
         renderEditors();
         renderPreviewTabs();
         renderPreview();
@@ -2307,8 +2534,163 @@
       }
     })();
 
+    // === 5. Список имен для розыгрышей книг + запуск randomizer.html ===
+    const raffleChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('moulture_raffle') : null;
+    const taRaffle = document.getElementById('ta-raffle');
+    const raffleCountEl = document.getElementById('raffle-count');
+    const raffleStatusEl = document.getElementById('raffle-status');
+    const btnRaffleDraw = document.getElementById('btn-raffle-draw');
+
+    function ensureRaffleStore() {
+      if (!currentData.bookRaffle || !Array.isArray(currentData.bookRaffle.names)) {
+        currentData.bookRaffle = { names: [] };
+      }
+      return currentData.bookRaffle;
+    }
+
+    function updateRaffleNames(incoming, mode) {
+      const store = ensureRaffleStore();
+      store.names = mode === 'replace'
+        ? dedupe(incoming)
+        : dedupe([...store.names, ...incoming]);
+      renderRaffleEditor();
+    }
+
+    function renderRaffleEditor() {
+      const store = ensureRaffleStore();
+      if (taRaffle) taRaffle.value = store.names.join('\n');
+      if (raffleCountEl) {
+        raffleCountEl.textContent = `${store.names.length} чел. (не идёт в титры, включает уровень Сотка)`;
+      }
+    }
+
+    if (taRaffle) {
+      taRaffle.addEventListener('input', () => {
+        const store = ensureRaffleStore();
+        store.names = parseLines(taRaffle.value);
+        raffleCountEl.textContent = `${store.names.length} чел. (не идёт в титры, включает уровень Сотка)`;
+      });
+    }
+
+    document.getElementById('btn-raffle-dedupe').addEventListener('click', () => {
+      const store = ensureRaffleStore();
+      store.names = dedupe(parseLines(taRaffle.value));
+      renderRaffleEditor();
+    });
+
+    document.getElementById('btn-raffle-sort').addEventListener('click', () => {
+      const store = ensureRaffleStore();
+      store.names = parseLines(taRaffle.value).sort((a, b) => a.localeCompare(b, 'ru', { sensitivity: 'base' }));
+      renderRaffleEditor();
+    });
+
+    function pickSecureRandom(list) {
+      const arr = new Uint32Array(1);
+      crypto.getRandomValues(arr);
+      return list[arr[0] % list.length];
+    }
+
+    async function pushRaffleStateToGitHub(payload) {
+      const repo = repoInput.value.trim();
+      const token = tokenInput.value.trim();
+      const branch = branchInput.value.trim() || 'main';
+      if (!repo || !token) return false;
+
+      const headers = {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      };
+
+      let sha = null;
+      const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/raffle-state.json?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const ex = await getRes.json();
+        sha = ex.sha;
+      }
+
+      const jsonText = JSON.stringify(payload, null, 2) + '\n';
+      const contentB64 = btoa(unescape(encodeURIComponent(jsonText)));
+      const body = {
+        message: payload.status === 'draw' ? 'Запуск розыгрыша книги' : 'Сброс розыгрыша книги',
+        content: contentB64,
+        branch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/raffle-state.json`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      });
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${putRes.status}`);
+      }
+      return true;
+    }
+
+    btnRaffleDraw.addEventListener('click', async () => {
+      const store = ensureRaffleStore();
+      const names = dedupe(parseLines(taRaffle.value));
+      store.names = names;
+      if (!names.length) {
+        return showStatus('Список для розыгрыша книг пуст. Загрузите выгрузки или впишите имена.', 'err');
+      }
+
+      const winner = pickSecureRandom(names);
+      const payload = {
+        drawId: Date.now(),
+        status: 'draw',
+        winner,
+        triggeredAt: new Date().toISOString()
+      };
+
+      btnRaffleDraw.classList.add('is-drawing');
+      btnRaffleDraw.textContent = 'Розыгрыш запущен...';
+      if (raffleChannel) raffleChannel.postMessage(payload);
+
+      try {
+        const pushed = await pushRaffleStateToGitHub(payload);
+        if (pushed) {
+          raffleStatusEl.textContent = 'Сигнал отправлен в GitHub (старт в OBS через 15-40 с)';
+          showStatus('Команда «Определить победителя» отправлена на randomizer.html.', 'ok');
+        } else {
+          raffleStatusEl.textContent = `Локальный запуск (победитель: ${winner})`;
+          showStatus('GitHub не подключён: сигнал отправлен локально в этом браузере.', 'info');
+        }
+      } catch (err) {
+        raffleStatusEl.textContent = 'Ошибка отправки в GitHub';
+        showStatus('Не удалось отправить сигнал розыгрыша в GitHub: ' + err.message, 'err');
+      }
+
+      setTimeout(() => {
+        btnRaffleDraw.classList.remove('is-drawing');
+        btnRaffleDraw.textContent = 'Определить победителя';
+      }, 4500);
+    });
+
+    document.getElementById('btn-raffle-reset').addEventListener('click', async () => {
+      const payload = {
+        drawId: Date.now(),
+        status: 'idle',
+        winner: '',
+        triggeredAt: new Date().toISOString()
+      };
+      btnRaffleDraw.classList.remove('is-drawing');
+      btnRaffleDraw.textContent = 'Определить победителя';
+      if (raffleChannel) raffleChannel.postMessage(payload);
+      try {
+        const pushed = await pushRaffleStateToGitHub(payload);
+        raffleStatusEl.textContent = pushed ? 'Сброс отправлен в GitHub' : 'Сброшено локально';
+      } catch (err) {
+        showStatus('Ошибка сброса розыгрыша: ' + err.message, 'err');
+      }
+    });
+
     // Первый рендер
     renderEditors();
+    renderRaffleEditor();
     renderPreviewTabs();
     renderPreview();
     if (document.fonts && document.fonts.ready) {
