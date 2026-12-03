@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moulture — Админка титров</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <title>Moulture: пульт титров</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     @font-face {
   font-family: 'Story Regular';
@@ -22,254 +25,567 @@
 }
 
     :root {
-      --bg: #0f111a;
-      --panel: #171a26;
-      --panel-2: #1f2334;
-      --border: #2c3248;
-      --text: #eef1fa;
-      --muted: #98a2c2;
-      --accent: #6c5ce7;
-      --accent-hover: #7d6ff0;
-      --green: #22c55e;
-      --red: #ef4444;
-      --yellow: #eab308;
+      --bg: #0b0e18;
+      --surface: #121626;
+      --surface-subtle: #191f33;
+      --surface-input: #0d111e;
+      --border: #232a42;
+      --border-strong: #323c5c;
+      --ink: #e5e9f4;
+      --ink-muted: #949eb8;
+      --cobalt: #4c6ef5;
+      --cobalt-hover: #5f7ef7;
+      --emerald: #06ad8b;
+      --emerald-hover: #059678;
+      --danger: #f06572;
+      --danger-bg: rgba(240, 101, 114, 0.12);
+      --ok-bg: rgba(6, 173, 139, 0.14);
+      --info-bg: rgba(76, 110, 245, 0.14);
+
+      /* Строгая 3-ступенчатая типографическая шкала для тела интерфейса */
+      --text-heading: 1.0625rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius: 10px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: var(--text-body);
       line-height: 1.5;
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 24px 20px 60px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
+    /* Верхняя компактная панель пульта */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 14, 24, 0.90);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
-    header h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
     }
 
-    header p {
-      color: var(--muted);
-      font-size: 13px;
-      margin-top: 2px;
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 0;
     }
+
+    .brand-wordmark {
+      font-family: 'Pilar Regular', 'Golos Text', sans-serif;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      color: #e5e9f4;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .brand-section {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .text-action {
+      background: none;
+      border: none;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 4px;
+      transition: color 160ms var(--ease-out);
+      white-space: nowrap;
+    }
+    .text-action:hover { color: var(--ink); }
 
     .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       padding: 9px 16px;
       border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-size: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
     }
-    .btn:hover { background: #282e45; border-color: #3f4868; }
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--cobalt);
+    }
     .btn:active { transform: translateY(1px); }
-    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    .btn-success { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .btn-success:hover { background: #15803d; }
-    .btn-sm { padding: 6px 12px; font-size: 13px; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 20px;
+    .btn-primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
     }
 
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 12px;
+    .btn-save {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+      padding: 9px 20px;
+    }
+    .btn-save:hover {
+      background: var(--emerald-hover);
+      border-color: var(--emerald-hover);
+    }
+
+    /* Основной контейнер рабочего пространства */
+    .workspace {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    /* Строка статуса и сворачиваемая панель подключения GitHub */
+    .repo-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+
+    .repo-summary {
+      list-style: none;
+      padding: 13px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .repo-summary::-webkit-details-marker { display: none; }
+
+    .repo-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .repo-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    .repo-indicator.connected { background: var(--emerald); }
+
+    .repo-summary-right {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .repo-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--border);
     }
 
     .grid-auth {
       display: grid;
-      grid-template-columns: 1fr 1fr 140px auto;
+      grid-template-columns: 1.2fr 1.4fr 130px auto;
       gap: 12px;
       align-items: end;
-    }
-
-    @media (max-width: 900px) {
-      .grid-auth { grid-template-columns: 1fr; }
+      padding-top: 16px;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 5px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
     }
 
-    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    textarea {
       width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: var(--surface-input);
+      border: 1px solid var(--border-strong);
       border-radius: 8px;
-      color: var(--text);
+      color: var(--ink);
       padding: 9px 12px;
-      font-size: 14px;
       font-family: inherit;
-    }
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
+      font-size: var(--text-body);
+      transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
     }
 
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(76, 110, 245, 0.22);
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      margin-top: 12px;
+      cursor: pointer;
+      font-weight: 400;
+    }
+
+    .status-bar {
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      display: none;
+    }
+    .status-bar.ok {
+      display: block;
+      background: var(--ok-bg);
+      border: 1px solid rgba(4, 155, 125, 0.35);
+      color: #6ee7c8;
+    }
+    .status-bar.err {
+      display: block;
+      background: var(--danger-bg);
+      border: 1px solid rgba(200, 40, 56, 0.35);
+      color: #fca5ad;
+    }
+    .status-bar.info {
+      display: block;
+      background: var(--info-bg);
+      border: 1px solid rgba(76, 110, 245, 0.38);
+      color: #a5b8ff;
+    }
+
+    /* Заголовки секций без лишнего декора */
+    .section-block {
+      margin-bottom: 36px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      font-size: var(--text-heading);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .section-note {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    /* Секция 1: Импорт источников (2x2 открытая сетка на единой поверхности) */
+    .import-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .import-cell {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .import-cell:nth-child(odd) {
+      border-right: 1px solid var(--border);
+    }
+    .import-cell:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+
+    .import-cell-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .import-cell h3 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .import-format {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+
+    .import-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .file-input {
+      flex: 1;
+      min-width: 170px;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+    }
+    .file-input::file-selector-button {
+      margin-right: 10px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out);
+    }
+    .file-input::file-selector-button:hover {
+      background: #232b45;
+    }
+
+    /* Сегментированный переключатель режима (Заменить / Добавить) вместо select */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .segmented input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .segmented label {
+      margin: 0;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      white-space: nowrap;
+    }
+    .segmented input:checked + label {
+      background: var(--surface);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .import-desc {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Секция 2: 4 списка спонсоров */
     .blocks-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 18px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 900px) {
-      .blocks-grid { grid-template-columns: 1fr; }
     }
 
-    .block-card {
-      background: var(--panel);
+    .block-panel {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .block-header {
+    .block-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 12px;
     }
 
-    .block-badge {
-      display: inline-flex;
+    .block-title-wrap {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .glow-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      display: inline-block;
-      box-shadow: 0 0 8px currentColor;
+    .tier-swatch {
+      width: 10px;
+      height: 22px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .block-panel h3 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
     }
 
     .block-meta {
-      font-size: 12px;
-      color: var(--muted);
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
 
-    .block-card textarea {
+    .block-panel textarea {
       min-height: 210px;
       resize: vertical;
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: var(--text-body);
+      line-height: 1.55;
+      background: var(--surface-input);
     }
 
-    .block-tools {
+    .block-footer {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
-    .timing-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-    }
-    .timing-row input {
-      padding: 5px 8px;
-      font-size: 12px;
+    .block-tools-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
-    .status-bar {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-top: 12px;
-      display: none;
-    }
-    .status-bar.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-    .status-bar.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .status-bar.info { display: block; background: rgba(108, 92, 231, 0.16); border: 1px solid rgba(108, 92, 231, 0.45); color: #c4b5fd; }
-
-    /* Предпросмотр 16:9 — два блока по 600px рядом по горизонтали */
+    /* Секция 3: Два эфирных монитора предпросмотра (ровно 450px в ширину, рядом по горизонтали) */
     .previews-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 24px;
       justify-content: center;
       align-items: flex-start;
-      margin-bottom: 20px;
     }
-    .preview-card-600 {
+
+    .monitor-card {
       width: 450px;
       max-width: 100%;
-      margin-bottom: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
     }
+
+    .monitor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .monitor-head h3 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .rows-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rows-control label {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    .rows-control input {
+      width: 58px;
+      padding: 5px 8px;
+      font-size: var(--text-sm);
+      text-align: center;
+    }
+
     .preview-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       align-items: center;
     }
-    .preview-tab.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+
+    /* Прямоугольные цветные кнопки без текста: синий, жёлтый, зелёный, розовый */
     .color-swatch-btn {
-      width: 56px;
-      height: 28px;
-      border-radius: 6px;
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      width: 54px;
+      height: 26px;
+      border-radius: 5px;
+      border: 2px solid transparent;
       cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
       opacity: 0.72;
       padding: 0;
+      transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out), box-shadow 140ms var(--ease-out), border-color 140ms var(--ease-out);
     }
     .color-swatch-btn:hover {
       opacity: 1;
@@ -278,17 +594,47 @@
     .color-swatch-btn.active {
       opacity: 1;
       border-color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 12px currentColor;
+      box-shadow: 0 0 0 2px var(--surface), 0 0 12px currentColor;
+    }
+
+    /* Переключатель страниц внутри тира */
+    .page-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+    .page-btn:hover { border-color: var(--cobalt); }
+    .page-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
     }
 
     .preview-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: radial-gradient(circle at 50% 45%, #23283d 0%, #0b0d14 100%);
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 45%, #1f2438 0%, #090b12 100%);
+      border-radius: 8px;
       overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .short-preview-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080052;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
 
     .preview-stage {
@@ -345,39 +691,39 @@
       white-space: nowrap;
     }
 
-    /* Предпросмотр короткого эндинга (short.html) */
-    .short-preview-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #080052;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-    }
     @keyframes auraPulse {
       0%, 100% { opacity: 0.76; transform: scale(0.97); }
       50% { opacity: 1; transform: scale(1.04); }
     }
+
     .short-preview-aura {
       position: absolute;
-      left: 1%; right: 1%; top: 190px; height: 700px;
+      left: 1%;
+      right: 1%;
+      top: 190px;
+      height: 700px;
       border-radius: 50%;
       pointer-events: none;
       animation: auraPulse 4.6s ease-in-out infinite;
       will-change: transform, opacity;
     }
+
     .short-preview-sub {
       position: absolute;
-      left: 80px; right: 80px; top: 276px;
+      left: 80px;
+      right: 80px;
+      top: 276px;
       text-align: center;
       font-family: 'Story Regular', sans-serif;
       font-size: 31px;
       line-height: 1.2;
     }
+
     .short-preview-grid {
       position: absolute;
-      left: 140px; right: 140px; top: 336px;
+      left: 140px;
+      right: 140px;
+      top: 336px;
       height: 520px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -386,64 +732,12 @@
       align-items: center;
     }
 
-    .import-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    @media (max-width: 900px) {
-      .import-grid { grid-template-columns: 1fr; }
-    }
-    .import-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .import-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .platform-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .pill-boosty { background: rgba(241, 95, 44, 0.18); color: #ff8c66; border: 1px solid rgba(241, 95, 44, 0.35); }
-    .pill-patreon { background: rgba(255, 66, 77, 0.16); color: #ff7a82; border: 1px solid rgba(255, 66, 77, 0.35); }
-    .pill-vk { background: rgba(0, 119, 255, 0.18); color: #66b2ff; border: 1px solid rgba(0, 119, 255, 0.38); }
-    .pill-japan { background: rgba(255, 14, 59, 0.18); color: #ff6b86; border: 1px solid rgba(255, 14, 59, 0.38); }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .checkbox-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 10px;
-      cursor: pointer;
-    }
-
     /* Экран входа по логину и паролю */
     #auth-overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 30%, #191d30 0%, #0b0d15 100%);
+      background: rgba(6, 8, 15, 0.86);
+      backdrop-filter: blur(10px);
       z-index: 10000;
       display: flex;
       align-items: center;
@@ -451,63 +745,106 @@
       padding: 20px;
     }
     #auth-overlay.hidden { display: none; }
+
     .auth-box {
       width: 100%;
       max-width: 440px;
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 28px 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
     }
+
+    .auth-brand {
+      font-family: 'Pilar Regular', 'Golos Text', sans-serif;
+      font-size: 1.35rem;
+      color: #e5e9f4;
+      margin-bottom: 14px;
+    }
+
     .auth-box h2 {
-      font-size: 20px;
+      font-size: var(--text-heading);
+      font-weight: 700;
       margin-bottom: 6px;
+      color: var(--ink);
     }
-    .auth-box .auth-sub {
-      font-size: 13px;
-      color: var(--muted);
+
+    .auth-sub {
+      font-size: var(--text-sm);
+      color: var(--ink-muted);
       margin-bottom: 18px;
+      line-height: 1.5;
     }
+
     .auth-field {
       margin-bottom: 12px;
     }
+
     .auth-actions {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
+
     .auth-link {
       background: none;
       border: none;
-      color: var(--muted);
-      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: var(--text-sm);
       cursor: pointer;
       text-decoration: underline;
       align-self: center;
       padding: 4px;
+      transition: color 150ms var(--ease-out);
     }
-    .auth-link:hover { color: var(--text); }
+    .auth-link:hover { color: var(--ink); }
+
     #auth-error {
-      margin-top: 12px;
-      font-size: 13px;
-      padding: 9px 12px;
+      margin-top: 14px;
+      font-size: var(--text-sm);
+      padding: 10px 12px;
       border-radius: 8px;
       display: none;
     }
-    #auth-error.err { display: block; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    #auth-error.ok { display: block; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-    #auth-error.info { display: block; background: rgba(108, 92, 231, 0.16); border: 1px solid rgba(108, 92, 231, 0.45); color: #c4b5fd; }
+    #auth-error.err { display: block; background: var(--danger-bg); border: 1px solid rgba(200, 40, 56, 0.35); color: #fca5ad; }
+    #auth-error.ok { display: block; background: var(--ok-bg); border: 1px solid rgba(4, 155, 125, 0.35); color: #6ee7c8; }
+    #auth-error.info { display: block; background: var(--info-bg); border: 1px solid rgba(76, 110, 245, 0.38); color: #a5b8ff; }
+
+    @media (max-width: 960px) {
+      .import-surface { grid-template-columns: 1fr; }
+      .import-cell:nth-child(odd) { border-right: none; }
+      .import-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+      .import-cell:last-child { border-bottom: none; }
+      .blocks-grid { grid-template-columns: 1fr; }
+      .grid-auth { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { padding: 12px 16px; flex-wrap: wrap; }
+      .brand-section { display: none; }
+      .workspace { padding: 16px 16px 48px; }
+      .topbar-actions { gap: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .short-preview-aura { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body>
   <!-- Экран входа / первичной настройки пароля -->
   <div id="auth-overlay">
     <div class="auth-box">
+      <div class="auth-brand">MOULTURE</div>
+
       <div id="auth-login-view">
-        <h2>Вход в админку Moulture</h2>
-        <p class="auth-sub">Введите логин и пароль, заданные для этого сайта.</p>
+        <h2>Вход в пульт титров</h2>
+        <p class="auth-sub">Введите логин и пароль, заданные для этого репозитория.</p>
         <form id="login-form">
           <div class="auth-field">
             <label for="login-user">Логин</label>
@@ -522,15 +859,15 @@
             Не спрашивать пароль на этом устройстве
           </label>
           <div class="auth-actions">
-            <button type="submit" class="btn btn-primary" style="justify-content:center;">Войти</button>
-            <button type="button" class="auth-link" id="btn-goto-setup">Первичная настройка / сменить пароль</button>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Войти</button>
+            <button type="button" class="auth-link" id="btn-goto-setup">Первичная настройка или смена пароля</button>
           </div>
         </form>
       </div>
 
       <div id="auth-setup-view" style="display:none;">
         <h2>Настройка входа по паролю</h2>
-        <p class="auth-sub">Задайте логин и пароль — админка зашифрует ваш GitHub Token (AES-256) и сохранит <code>auth.json</code> в репозиторий. После этого входить можно с любого устройства просто по логину и паролю.</p>
+        <p class="auth-sub">Задайте логин и пароль: пульт зашифрует GitHub Token (AES-256) и сохранит auth.json в репозиторий. После этого входить можно с любого устройства.</p>
         <form id="setup-form">
           <div class="auth-field">
             <label for="setup-repo">Репозиторий (owner/repo)</label>
@@ -549,13 +886,13 @@
             <input type="text" id="setup-user" autocomplete="off" placeholder="например: valery" required />
           </div>
           <div class="auth-field">
-            <label for="setup-pass">Придумайте пароль (лучше от 8 символов)</label>
+            <label for="setup-pass">Придумайте пароль (от 8 символов)</label>
             <input type="password" id="setup-pass" autocomplete="new-password" placeholder="Надёжный пароль" required />
           </div>
           <div class="auth-actions">
-            <button type="submit" class="btn btn-success" style="justify-content:center;">Сохранить логин и пароль в GitHub</button>
+            <button type="submit" class="btn btn-save" style="width:100%;">Сохранить логин и пароль в GitHub</button>
             <button type="button" class="auth-link" id="btn-back-login">Вернуться ко входу</button>
-            <button type="button" class="auth-link" id="btn-preview-only">Открыть в режиме локального предпросмотра</button>
+            <button type="button" class="auth-link" id="btn-preview-only">Открыть локальный предпросмотр</button>
           </div>
         </form>
       </div>
@@ -564,161 +901,201 @@
     </div>
   </div>
 
-  <div class="container">
-    <header>
-      <div>
-        <h1>Moulture — Админка финальных титров</h1>
-        <p>Редактирование списков спонсоров, предпросмотр в Full HD и публикация на GitHub Pages</p>
+  <!-- Компактная верхняя панель -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-wordmark">MOULTURE</span>
+        <span class="brand-section">Пульт финальных титров</span>
       </div>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" id="btn-change-pass">Сменить пароль</button>
-        <button class="btn" id="btn-logout">Выйти</button>
-        <button class="btn" id="btn-download">Скачать sponsors.json</button>
-        <button class="btn btn-success" id="btn-save">Сохранить на GitHub</button>
-      </div>
-    </header>
-
-    <!-- Авторизация GitHub -->
-    <section class="card">
-      <div class="card-title">
-        <span>Подключение к репозиторию GitHub</span>
-        <span class="block-meta" id="conn-badge">Не подключено</span>
-      </div>
-      <div class="grid-auth">
-        <div>
-          <label for="gh-repo">Репозиторий (owner/repo)</label>
-          <input type="text" id="gh-repo" placeholder="например: vkorneev/moulture-credits" />
-        </div>
-        <div>
-          <label for="gh-token">GitHub Token (Fine-grained PAT, права Contents: Read &amp; Write)</label>
-          <input type="password" id="gh-token" placeholder="github_pat_..." />
-        </div>
-        <div>
-          <label for="gh-branch">Ветка</label>
-          <input type="text" id="gh-branch" value="main" />
-        </div>
-        <div>
-          <button class="btn btn-primary" id="btn-load" style="width:100%;">Загрузить</button>
-        </div>
-      </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="remember-auth" checked />
-        Запомнить токен и репозиторий в этом браузере (localStorage)
-      </label>
-      <div id="status-bar" class="status-bar"></div>
-    </section>
-
-    <!-- Раздельный импорт: Boosty и Patreon -->
-    <section class="import-grid">
-      <div class="import-card">
-        <div class="card-title" style="margin-bottom:0;">
-          <span>Импорт с Boosty</span>
-          <span class="platform-pill pill-boosty">stat-subscriptions.csv</span>
-        </div>
-        <div class="import-box">
-          <input type="file" id="boosty-file" accept=".csv" style="flex:1; min-width:180px;" />
-          <select id="boosty-mode" style="width:auto; min-width:170px;">
-            <option value="replace" selected>Заменить 3 блока</option>
-            <option value="merge">Добавить к текущим</option>
-          </select>
-          <button class="btn btn-sm btn-primary" id="btn-import-boosty">Загрузить Boosty</button>
-        </div>
-        <p class="hint" style="margin-top:0;">Отчёт за всё время из Boosty: берёт только активные платные подписки (<code>end_date = "-"</code> или дата в будущем), пропускает «Follower» и «Сотка», апгрейды сводит к старшему уровню.</p>
-      </div>
-
-      <div class="import-card">
-        <div class="card-title" style="margin-bottom:0;">
-          <span>Импорт с Patreon</span>
-          <span class="platform-pill pill-patreon">Relationship Manager CSV</span>
-        </div>
-        <div class="import-box">
-          <input type="file" id="patreon-file" accept=".csv" style="flex:1; min-width:180px;" />
-          <select id="patreon-mode" style="width:auto; min-width:170px;">
-            <option value="merge" selected>Добавить к текущим</option>
-            <option value="replace">Заменить 3 блока</option>
-          </select>
-          <button class="btn btn-sm btn-primary" id="btn-import-patreon">Загрузить Patreon</button>
-        </div>
-        <p class="hint" style="margin-top:0;">Creator Studio → Audience → кнопка <b>CSV</b>. Фильтрует активных платных патронов (<code>Active patron</code> / <code>Paid</code>), раскладывает по колонке <code>Уровень / Tier</code>.</p>
-      </div>
-
-      <div class="import-card">
-        <div class="card-title" style="margin-bottom:0;">
-          <span>Импорт с VK Донат</span>
-          <span class="platform-pill pill-vk">.xls / .xlsx</span>
-        </div>
-        <div class="import-box">
-          <input type="file" id="vk-file" accept=".xls,.xlsx,.csv" style="flex:1; min-width:160px;" />
-          <select id="vk-mode" style="width:auto; min-width:155px;">
-            <option value="merge" selected>Добавить к текущим</option>
-            <option value="replace">Заменить 3 блока</option>
-          </select>
-          <button class="btn btn-sm btn-primary" id="btn-import-vk">Загрузить VK</button>
-        </div>
-        <p class="hint" style="margin-top:0;">Берёт строки с ненулевой <code>Действующая поддержка</code> (пересчитывает <code>/год</code> в <code>/мес</code>): &lt;200 ₽ — пропуск («Сотка»), 200–379 ₽ — Мульт-привет, 380–699 ₽ — Мультиплекс, 700+ ₽ — Мультуристы.</p>
-      </div>
-
-      <div class="import-card">
-        <div class="card-title" style="margin-bottom:0;">
-          <span>Новые донатеры на Японию</span>
-          <span class="platform-pill pill-japan">Только пополнение</span>
-        </div>
-        <div class="import-box">
-          <input type="text" id="japan-new-input" placeholder="Имена или ники через запятую..." style="flex:1; min-width:200px;" />
-          <button class="btn btn-sm btn-primary" id="btn-add-japan">Добавить</button>
-        </div>
-        <p class="hint" style="margin-top:0;">Впишите одного или нескольких донатеров через запятую и нажмите «Добавить» (или Enter). Существующие имена сохраняются, дубликаты отсеиваются автоматически.</p>
-      </div>
-    </section>
-
-    <!-- 4 блока спонсоров -->
-    <section class="blocks-grid" id="blocks-container"></section>
-
-    <!-- Два предпросмотра по 600px рядом по горизонтали -->
-    <div class="previews-row">
-      <section class="card preview-card-600">
-        <div class="card-title">
-          <span>Длинный эндинг (index.html)</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <label for="rows-per-col-long" style="margin:0; font-size:12px;">Строк в столбце:</label>
-            <input type="number" id="rows-per-col-long" min="1" max="12" step="1" value="10" style="width:54px; padding:4px 6px; font-size:12px;" />
-          </div>
-        </div>
-        <div class="preview-tabs" id="preview-tabs"></div>
-        <div class="preview-tabs" id="preview-pages" style="margin-top:-4px;"></div>
-        <div class="preview-frame" id="preview-frame">
-          <div class="preview-stage" id="preview-stage">
-            <div class="preview-grid" id="preview-grid"></div>
-            <div class="preview-bar" id="preview-bar"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card preview-card-600">
-        <div class="card-title">
-          <span>Короткий эндинг (short.html)</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            <label for="rows-per-col-short" style="margin:0; font-size:12px;">Строк в столбце:</label>
-            <input type="number" id="rows-per-col-short" min="1" max="12" step="1" value="10" style="width:54px; padding:4px 6px; font-size:12px;" />
-          </div>
-        </div>
-        <div class="preview-tabs" id="short-preview-tabs"></div>
-        <div class="preview-tabs" id="short-preview-pages" style="margin-top:-4px;"></div>
-        <div class="short-preview-frame" id="short-preview-frame">
-          <div class="preview-stage" id="short-preview-stage">
-            <div class="short-preview-aura" id="short-preview-aura"></div>
-            <div class="short-preview-sub" id="short-preview-sub"></div>
-            <div class="short-preview-grid" id="short-preview-grid"></div>
-          </div>
-        </div>
-      </section>
+      <nav class="topbar-actions" aria-label="Управление пультом">
+        <button type="button" class="text-action" id="btn-download">Скачать JSON</button>
+        <button type="button" class="text-action" id="btn-change-pass">Пароль</button>
+        <button type="button" class="text-action" id="btn-logout">Выйти</button>
+        <button type="button" class="btn btn-save" id="btn-save">Сохранить на GitHub</button>
+      </nav>
     </div>
-  </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Подключение к GitHub (свёрнуто по умолчанию, когда уже подключено) -->
+    <details class="repo-bar" id="repo-details">
+      <summary class="repo-summary">
+        <span class="repo-summary-left">
+          <span class="repo-indicator" id="repo-dot"></span>
+          <span id="conn-badge">Репозиторий не подключён</span>
+        </span>
+        <span class="repo-summary-right">Настройки GitHub</span>
+      </summary>
+      <div class="repo-body">
+        <div class="grid-auth">
+          <div>
+            <label for="gh-repo">Репозиторий (owner/repo)</label>
+            <input type="text" id="gh-repo" placeholder="например: vkorneev/credits" />
+          </div>
+          <div>
+            <label for="gh-token">GitHub Token (Fine-grained PAT, Contents: Read &amp; Write)</label>
+            <input type="password" id="gh-token" placeholder="github_pat_..." />
+          </div>
+          <div>
+            <label for="gh-branch">Ветка</label>
+            <input type="text" id="gh-branch" value="main" />
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary" id="btn-load" style="width:100%;">Загрузить</button>
+          </div>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="remember-auth" checked />
+          Запомнить токен и репозиторий в этом браузере
+        </label>
+      </div>
+    </details>
+
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+
+    <!-- 1. Загрузка выгрузок -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Обновление списков из выгрузок</h2>
+        <span class="section-note">Загрузите Boosty с заменой, затем добавьте Patreon и VK Донат</span>
+      </div>
+
+      <div class="import-surface">
+        <!-- Boosty -->
+        <div class="import-cell">
+          <div class="import-cell-head">
+            <h3>Boosty</h3>
+            <span class="import-format">stat-subscriptions.csv</span>
+          </div>
+          <div class="import-controls">
+            <input type="file" id="boosty-file" class="file-input" accept=".csv" />
+            <div class="segmented" role="radiogroup" aria-label="Режим импорта Boosty">
+              <input type="radio" name="boosty-mode" id="bm-replace" value="replace" checked />
+              <label for="bm-replace">Заменить</label>
+              <input type="radio" name="boosty-mode" id="bm-merge" value="merge" />
+              <label for="bm-merge">Добавить</label>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-import-boosty">Загрузить</button>
+          </div>
+          <p class="import-desc">Отбирает активные платные подписки, пропускает Follower и Сотку, апгрейды сводит к старшему уровню и обновляет общий счётчик Boosty.</p>
+        </div>
+
+        <!-- Patreon -->
+        <div class="import-cell">
+          <div class="import-cell-head">
+            <h3>Patreon</h3>
+            <span class="import-format">Relationship Manager CSV</span>
+          </div>
+          <div class="import-controls">
+            <input type="file" id="patreon-file" class="file-input" accept=".csv" />
+            <div class="segmented" role="radiogroup" aria-label="Режим импорта Patreon">
+              <input type="radio" name="patreon-mode" id="pm-merge" value="merge" checked />
+              <label for="pm-merge">Добавить</label>
+              <input type="radio" name="patreon-mode" id="pm-replace" value="replace" />
+              <label for="pm-replace">Заменить</label>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-import-patreon">Загрузить</button>
+          </div>
+          <p class="import-desc">Creator Studio, Audience, кнопка CSV. Поддерживает русские и английские заголовки, фильтрует только активных платных патронов.</p>
+        </div>
+
+        <!-- VK Donut -->
+        <div class="import-cell">
+          <div class="import-cell-head">
+            <h3>VK Донат</h3>
+            <span class="import-format">Выгрузка .xls / .xlsx</span>
+          </div>
+          <div class="import-controls">
+            <input type="file" id="vk-file" class="file-input" accept=".xls,.xlsx,.csv" />
+            <div class="segmented" role="radiogroup" aria-label="Режим импорта VK Донат">
+              <input type="radio" name="vk-mode" id="vm-merge" value="merge" checked />
+              <label for="vm-merge">Добавить</label>
+              <input type="radio" name="vk-mode" id="vm-replace" value="replace" />
+              <label for="vm-replace">Заменить</label>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-import-vk">Загрузить</button>
+          </div>
+          <p class="import-desc">Читает действующую поддержку (включая годовые тарифы): до 200 р пропуск, 200..379 р Мульт-привет, 380..699 р Мультиплекс, от 700 р Мультуристы.</p>
+        </div>
+
+        <!-- Japan donors -->
+        <div class="import-cell">
+          <div class="import-cell-head">
+            <h3>Новые донатеры на Японию</h3>
+            <span class="import-format">Только пополнение</span>
+          </div>
+          <div class="import-controls">
+            <input type="text" id="japan-new-input" placeholder="Имена или ники через запятую" style="flex:1; min-width:190px;" />
+            <button type="button" class="btn btn-primary" id="btn-add-japan">Добавить</button>
+          </div>
+          <p class="import-desc">Впишите новых участников через запятую и нажмите Enter. Существующий список сохраняется, дубликаты отсеиваются автоматически.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Редактор 4 категорий спонсоров -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Списки спонсоров по категориям</h2>
+        <span class="section-note">По одному имени или нику на строку</span>
+      </div>
+      <div class="blocks-grid" id="blocks-container"></div>
+    </section>
+
+    <!-- 3. Парные эфирные мониторы 450px -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2>Предпросмотр эфирных экранов</h2>
+        <span class="section-note">Масштаб 1920×1080 с реальными шрифтами Story Regular и Pilar Regular</span>
+      </div>
+
+      <div class="previews-row">
+        <div class="monitor-card">
+          <div class="monitor-head">
+            <h3>Длинный эндинг (index.html)</h3>
+            <div class="rows-control">
+              <label for="rows-per-col-long">Строк в столбце</label>
+              <input type="number" id="rows-per-col-long" min="1" max="12" step="1" value="10" />
+            </div>
+          </div>
+          <div class="preview-tabs" id="preview-tabs"></div>
+          <div class="preview-tabs" id="preview-pages"></div>
+          <div class="preview-frame" id="preview-frame">
+            <div class="preview-stage" id="preview-stage">
+              <div class="preview-grid" id="preview-grid"></div>
+              <div class="preview-bar" id="preview-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="monitor-card">
+          <div class="monitor-head">
+            <h3>Короткий эндинг (short.html)</h3>
+            <div class="rows-control">
+              <label for="rows-per-col-short">Строк в столбце</label>
+              <input type="number" id="rows-per-col-short" min="1" max="12" step="1" value="10" />
+            </div>
+          </div>
+          <div class="preview-tabs" id="short-preview-tabs"></div>
+          <div class="preview-tabs" id="short-preview-pages"></div>
+          <div class="short-preview-frame" id="short-preview-frame">
+            <div class="preview-stage" id="short-preview-stage">
+              <div class="short-preview-aura" id="short-preview-aura"></div>
+              <div class="short-preview-sub" id="short-preview-sub"></div>
+              <div class="short-preview-grid" id="short-preview-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
     const DEFAULT_DATA = {
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
+  "boostyTotalPaid": 119,
   "settings": {
     "baseFontSize": 34,
     "baseLineHeight": 61,
@@ -909,41 +1286,35 @@
     let currentFileSha = null;
     let activePreviewIdx = 0;
     let activePreviewPage = 0;
+    let activeShortBlockIdx = 0;
+    let activeShortPageIdx = 0;
 
-    function getLongRowsPerCol() {
-      const s = currentData.settings || {};
-      return Math.max(1, Math.min(12, Number(s.longRowsPerCol || s.rowsPerCol) || 10));
-    }
-    function getShortRowsPerCol() {
-      const s = currentData.settings || {};
-      return Math.max(1, Math.min(12, Number(s.shortRowsPerCol || s.rowsPerCol) || 10));
-    }
+    const SWATCH_COLORS = {
+      multuristy: '#2563eb',
+      multiplex: '#eab308',
+      multprivet: '#22c55e',
+      japan: '#ec4899'
+    };
+    const FALLBACK_PALETTE = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
 
-    function splitPagesByRows(names, rowsPerCol) {
-      const clean = (names || []).map(s => String(s).trim()).filter(Boolean);
-      if (clean.length === 0) return [[]];
-      const limit = Math.max(3, rowsPerCol * 3);
-      const pageCount = Math.ceil(clean.length / limit);
-      const perPage = Math.ceil(clean.length / pageCount);
-      const pages = [];
-      for (let p = 0; p < pageCount; p++) {
-        pages.push(clean.slice(p * perPage, (p + 1) * perPage));
+    const SHORT_PREVIEW_THEMES = {
+      multuristy: {
+        subtitleColor: '#48f2ff',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 195, 255, 0.45) 0%, rgba(0, 130, 255, 0.24) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      multiplex: {
+        subtitleColor: '#eef55e',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 0, 0.41) 0%, rgba(235, 190, 0, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      multprivet: {
+        subtitleColor: '#60ff8a',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 245, 95, 0.39) 0%, rgba(0, 195, 70, 0.20) 55%, rgba(0, 0, 0, 0) 92%)'
+      },
+      japan: {
+        subtitleColor: '#cc5aaf',
+        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 30, 160, 0.42) 0%, rgba(210, 15, 130, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
       }
-      return pages;
-    }
-
-    function splitBlockPages(names) {
-      return splitPagesByRows(names, getLongRowsPerCol());
-    }
-
-    function formatBlockMeta(block) {
-      const n = (block.names || []).length;
-      const pages = splitBlockPages(block.names);
-      if (pages.length <= 1) return `${n} чел. · 1 экран`;
-      const dur = Math.max(1, (Number(block.fadeOutStart) + Number(block.fadeOut)) - Number(block.start));
-      const perScreen = (dur / pages.length).toFixed(1);
-      return `${n} чел. · ${pages.length} экр. по ~${perScreen} с`;
-    }
+    };
 
     const repoInput = document.getElementById('gh-repo');
     const tokenInput = document.getElementById('gh-token');
@@ -951,8 +1322,13 @@
     const rememberCheckbox = document.getElementById('remember-auth');
     const statusBar = document.getElementById('status-bar');
     const connBadge = document.getElementById('conn-badge');
+    const repoDot = document.getElementById('repo-dot');
 
-    // Восстанавливаем сохранённые настройки из localStorage
+    function getRadioValue(name, fallback) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : fallback;
+    }
+
     (function restoreAuth() {
       const savedRepo = localStorage.getItem('moulture_gh_repo');
       const savedToken = localStorage.getItem('moulture_gh_token');
@@ -960,7 +1336,6 @@
       if (savedRepo) repoInput.value = savedRepo;
       if (savedToken) tokenInput.value = savedToken;
       if (savedBranch) branchInput.value = savedBranch;
-      // Автоопределение repo по URL GitHub Pages
       if (!repoInput.value && location.hostname.endsWith('.github.io')) {
         const owner = location.hostname.replace('.github.io', '');
         const seg = location.pathname.split('/').filter(Boolean)[0];
@@ -999,28 +1374,65 @@
       });
     }
 
+    function getLongRowsPerCol() {
+      const s = currentData.settings || {};
+      return Math.max(1, Math.min(12, Number(s.longRowsPerCol || s.rowsPerCol) || 10));
+    }
+
+    function getShortRowsPerCol() {
+      const s = currentData.settings || {};
+      return Math.max(1, Math.min(12, Number(s.shortRowsPerCol || s.rowsPerCol) || 10));
+    }
+
+    function splitPagesByRows(names, rowsPerCol) {
+      const clean = (names || []).map(s => String(s).trim()).filter(Boolean);
+      if (clean.length === 0) return [[]];
+      const limit = Math.max(3, rowsPerCol * 3);
+      const pageCount = Math.ceil(clean.length / limit);
+      const perPage = Math.ceil(clean.length / pageCount);
+      const pages = [];
+      for (let p = 0; p < pageCount; p++) {
+        pages.push(clean.slice(p * perPage, (p + 1) * perPage));
+      }
+      return pages;
+    }
+
+    function splitBlockPages(names) {
+      return splitPagesByRows(names, getLongRowsPerCol());
+    }
+
+    function formatBlockMeta(block) {
+      const n = (block.names || []).length;
+      const pages = splitBlockPages(block.names);
+      if (pages.length <= 1) return `${n} чел., 1 экран`;
+      const dur = Math.max(1, (Number(block.fadeOutStart) + Number(block.fadeOut)) - Number(block.start));
+      const perScreen = (dur / pages.length).toFixed(1);
+      return `${n} чел., ${pages.length} экр. по ~${perScreen} с`;
+    }
+
     function renderEditors() {
       const container = document.getElementById('blocks-container');
       container.innerHTML = '';
 
       currentData.blocks.forEach((block, idx) => {
+        const swCol = SWATCH_COLORS[block.id] || FALLBACK_PALETTE[idx % 4];
         const card = document.createElement('div');
-        card.className = 'block-card';
+        card.className = 'block-panel';
         card.innerHTML = `
-          <div class="block-header">
-            <div class="block-badge">
-              <span class="glow-dot" style="background:${block.glowColor}; color:${block.glowColor};"></span>
-              <span>${block.title}</span>
+          <div class="block-head">
+            <div class="block-title-wrap">
+              <span class="tier-swatch" style="background:${swCol};"></span>
+              <h3>${block.title}</h3>
             </div>
             <span class="block-meta" id="count-${idx}">${formatBlockMeta(block)}</span>
           </div>
           <textarea id="ta-${idx}" placeholder="По одному имени или нику на строку...">${block.names.join('\n')}</textarea>
-          <div class="block-tools">
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-sm" data-action="dedupe" data-idx="${idx}">Убрать дубли</button>
-              <button class="btn btn-sm" data-action="sort" data-idx="${idx}">По алфавиту</button>
+          <div class="block-footer">
+            <div class="block-tools-left">
+              <button type="button" class="text-action" data-action="dedupe" data-idx="${idx}">Убрать дубли</button>
+              <button type="button" class="text-action" data-action="sort" data-idx="${idx}">По алфавиту</button>
             </div>
-            <button class="btn btn-sm" data-action="preview" data-idx="${idx}">Показать в превью</button>
+            <button type="button" class="text-action" data-action="preview" data-idx="${idx}">Показать в превью</button>
           </div>
         `;
         container.appendChild(card);
@@ -1029,13 +1441,7 @@
         ta.addEventListener('input', () => {
           block.names = parseLines(ta.value);
           document.getElementById(`count-${idx}`).textContent = formatBlockMeta(block);
-          if (activePreviewIdx === idx) renderPreview();
-        });
-
-        card.querySelectorAll('input[data-field]').forEach(inp => {
-          inp.addEventListener('change', () => {
-            block[inp.dataset.field] = parseFloat(inp.value) || 0;
-          });
+          renderPreview();
         });
 
         card.querySelectorAll('button[data-action]').forEach(btn => {
@@ -1045,13 +1451,16 @@
               block.names = dedupe(parseLines(ta.value));
               ta.value = block.names.join('\n');
               document.getElementById(`count-${idx}`).textContent = formatBlockMeta(block);
-              if (activePreviewIdx === idx) renderPreview();
+              renderPreview();
             } else if (act === 'sort') {
               block.names = parseLines(ta.value).sort((a, b) => a.localeCompare(b, 'ru', { sensitivity: 'base' }));
               ta.value = block.names.join('\n');
-              if (activePreviewIdx === idx) renderPreview();
+              renderPreview();
             } else if (act === 'preview') {
               activePreviewIdx = idx;
+              activePreviewPage = 0;
+              activeShortBlockIdx = idx;
+              activeShortPageIdx = 0;
               renderPreviewTabs();
               renderPreview();
               document.getElementById('preview-frame').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1069,17 +1478,9 @@
       const shortInp = document.getElementById('rows-per-col-short');
       if (shortInp) shortInp.value = getShortRowsPerCol();
 
-      const swatchColors = {
-        multuristy: '#2563eb',
-        multiplex: '#eab308',
-        multprivet: '#22c55e',
-        japan: '#ec4899'
-      };
-      const fallbackPalette = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
-
       currentData.blocks.forEach((b, idx) => {
         const btn = document.createElement('button');
-        const col = swatchColors[b.id] || fallbackPalette[idx % 4];
+        const col = SWATCH_COLORS[b.id] || FALLBACK_PALETTE[idx % 4];
         btn.type = 'button';
         btn.className = 'color-swatch-btn' + (idx === activePreviewIdx ? ' active' : '');
         btn.style.background = col;
@@ -1118,12 +1519,14 @@
 
       const pageTabs = document.getElementById('preview-pages');
       pageTabs.innerHTML = '';
+      const dur = Math.max(1, (Number(block.fadeOutStart) + Number(block.fadeOut)) - Number(block.start));
+      const perScreen = (dur / pages.length).toFixed(1);
+
       if (pages.length > 1) {
-        const dur = Math.max(1, (Number(block.fadeOutStart) + Number(block.fadeOut)) - Number(block.start));
-        const perScreen = (dur / pages.length).toFixed(1);
         pages.forEach((_, pIdx) => {
           const pb = document.createElement('button');
-          pb.className = 'btn btn-sm preview-tab' + (pIdx === activePreviewPage ? ' active' : '');
+          pb.type = 'button';
+          pb.className = 'page-btn' + (pIdx === activePreviewPage ? ' active' : '');
           pb.textContent = `${pIdx + 1}/${pages.length} (~${perScreen} с)`;
           pb.onclick = () => {
             activePreviewPage = pIdx;
@@ -1131,6 +1534,11 @@
           };
           pageTabs.appendChild(pb);
         });
+      } else {
+        const info = document.createElement('span');
+        info.className = 'block-meta';
+        info.textContent = `1 экран, ~${perScreen} с`;
+        pageTabs.appendChild(info);
       }
 
       const grid = document.getElementById('preview-grid');
@@ -1139,7 +1547,7 @@
       bar.textContent = block.caption || block.title;
       bar.style.color = block.captionColor || '#ffffff';
 
-      const cfg = currentData.settings || { baseFontSize: 34, baseLineHeight: 61, maxAreaHeight: 740, columns: 3 };
+      const cfg = currentData.settings || { baseFontSize: 34, baseLineHeight: 61 };
       const names = pages[activePreviewPage] || [];
       const perCol = Math.max(1, Math.ceil(names.length / 3));
       const cols = [[], [], []];
@@ -1170,27 +1578,6 @@
       fitPreview();
     }
 
-    let activeShortBlockIdx = 0;
-    let activeShortPageIdx = 0;
-    const SHORT_PREVIEW_THEMES = {
-      multuristy: {
-        subtitleColor: '#48f2ff',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 195, 255, 0.45) 0%, rgba(0, 130, 255, 0.24) 55%, rgba(0, 0, 0, 0) 92%)'
-      },
-      multiplex: {
-        subtitleColor: '#eef55e',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 225, 0, 0.41) 0%, rgba(235, 190, 0, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
-      },
-      multprivet: {
-        subtitleColor: '#60ff8a',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(0, 245, 95, 0.39) 0%, rgba(0, 195, 70, 0.20) 55%, rgba(0, 0, 0, 0) 92%)'
-      },
-      japan: {
-        subtitleColor: '#cc5aaf',
-        aura: 'radial-gradient(ellipse 49% 46% at 50% 52%, rgba(255, 30, 160, 0.42) 0%, rgba(210, 15, 130, 0.21) 55%, rgba(0, 0, 0, 0) 92%)'
-      }
-    };
-
     function renderShortPreview() {
       const tabs = document.getElementById('short-preview-tabs');
       const pageTabs = document.getElementById('short-preview-pages');
@@ -1204,7 +1591,6 @@
       if (!blocks.length) return;
       if (activeShortBlockIdx >= blocks.length) activeShortBlockIdx = 0;
 
-      // Собираем все экраны всех блоков, чтобы точно посчитать динамическое время каждого экрана
       const allScreens = [];
       const pagesByBlock = blocks.map(b => {
         const pages = splitPagesByRows(b.names, shortRows).filter(p => p.length > 0);
@@ -1218,24 +1604,15 @@
       const usableDur = totalDur - gap * (totalScreens - 1);
       const totalWeight = Math.max(1, allScreens.reduce((s, x) => s + x.weight, 0));
 
-      // 4 цветные кнопки тиров (синяя, жёлтая, зелёная, розовая)
-      const shortSwatchColors = {
-        multuristy: '#2563eb',
-        multiplex: '#eab308',
-        multprivet: '#22c55e',
-        japan: '#ec4899'
-      };
-      const shortFallback = ['#2563eb', '#eab308', '#22c55e', '#ec4899'];
-
       tabs.innerHTML = '';
       blocks.forEach((b, idx) => {
-        const col = shortSwatchColors[b.id] || shortFallback[idx % 4];
+        const col = SWATCH_COLORS[b.id] || FALLBACK_PALETTE[idx % 4];
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'color-swatch-btn' + (idx === activeShortBlockIdx ? ' active' : '');
         btn.style.background = col;
         btn.style.color = col;
-        btn.title = `${b.title} (${b.names.length} чел. · ${pagesByBlock[idx].length} экр.)`;
+        btn.title = `${b.title} (${b.names.length} чел., ${pagesByBlock[idx].length} экр.)`;
         btn.setAttribute('aria-label', b.title);
         btn.onclick = () => {
           activeShortBlockIdx = idx;
@@ -1249,14 +1626,13 @@
       const curPages = pagesByBlock[activeShortBlockIdx];
       if (activeShortPageIdx >= curPages.length) activeShortPageIdx = 0;
 
-      // Кнопки переключения экранов внутри выбранного тира
       pageTabs.innerHTML = '';
       if (curPages.length > 1) {
         curPages.forEach((pg, pIdx) => {
           const slot = (usableDur * (Math.max(1, pg.length) / totalWeight)).toFixed(1);
           const pb = document.createElement('button');
           pb.type = 'button';
-          pb.className = 'btn btn-sm preview-tab' + (pIdx === activeShortPageIdx ? ' active' : '');
+          pb.className = 'page-btn' + (pIdx === activeShortPageIdx ? ' active' : '');
           pb.textContent = `${pIdx + 1}/${curPages.length} (~${slot} с)`;
           pb.onclick = () => {
             activeShortPageIdx = pIdx;
@@ -1268,7 +1644,7 @@
         const slot = (usableDur * (Math.max(1, curPages[0].length) / totalWeight)).toFixed(1);
         const info = document.createElement('span');
         info.className = 'block-meta';
-        info.textContent = `1 экран · ~${slot} с`;
+        info.textContent = `1 экран, ~${slot} с`;
         pageTabs.appendChild(info);
       }
 
@@ -1327,7 +1703,8 @@
         renderPreviewTabs();
         renderPreview();
         connBadge.textContent = `Подключено: ${repo} (${branch})`;
-        showStatus('Актуальный sponsors.json загружен из GitHub!', 'ok');
+        repoDot.classList.add('connected');
+        showStatus('Актуальный sponsors.json загружен из GitHub.', 'ok');
       } catch (err) {
         showStatus('Ошибка загрузки: ' + err.message, 'err');
       }
@@ -1339,6 +1716,7 @@
       const token = tokenInput.value.trim();
       const branch = branchInput.value.trim() || 'main';
       if (!repo || !token) {
+        document.getElementById('repo-details').open = true;
         return showStatus('Для сохранения укажите репозиторий и GitHub Token.', 'err');
       }
       saveAuthLocal();
@@ -1352,7 +1730,6 @@
           'Content-Type': 'application/json'
         };
 
-        // Получаем актуальный SHA перед записью
         const getRes = await fetch(`https://api.github.com/repos/${repo}/contents/sponsors.json?ref=${encodeURIComponent(branch)}`, { headers });
         if (getRes.ok) {
           const existing = await getRes.json();
@@ -1380,8 +1757,9 @@
         }
         const result = await putRes.json();
         currentFileSha = result.content.sha;
-        connBadge.textContent = `Сохранено: ${repo}`;
-        showStatus('Готово! sponsors.json обновлён в репозитории. GitHub Pages обновит титры через 30–60 секунд.', 'ok');
+        connBadge.textContent = `Сохранено: ${repo} (${branch})`;
+        repoDot.classList.add('connected');
+        showStatus('Готово! sponsors.json обновлён в репозитории. GitHub Pages обновит титры и счётчик через 30-60 секунд.', 'ok');
       } catch (err) {
         showStatus('Ошибка сохранения: ' + err.message, 'err');
       }
@@ -1414,10 +1792,10 @@
       return result;
     }
 
-    // 1. Импорт Boosty stat-subscriptions.csv
+    // 1. Импорт Boosty stat-subscriptions.csv (со скрытым подсчётом boostyTotalPaid для boosty-counter.html)
     document.getElementById('btn-import-boosty').addEventListener('click', async () => {
       const fileInput = document.getElementById('boosty-file');
-      const mode = document.getElementById('boosty-mode').value;
+      const mode = getRadioValue('boosty-mode', 'replace');
       if (!fileInput.files.length) return showStatus('Выберите файл stat-subscriptions.csv из Boosty.', 'err');
 
       const text = await fileInput.files[0].text();
@@ -1439,6 +1817,7 @@
       const today = new Date().toISOString().slice(0, 10);
       const tierRank = { multuristy: 3, multiplex: 2, multprivet: 1 };
       const activeByUser = new Map();
+      const allPaidBoostyUsers = new Set();
 
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delim);
@@ -1447,20 +1826,24 @@
         if (!(endVal === '-' || endVal === '' || endVal >= today)) continue;
 
         const lv = (cols[levelIdx] || '').toLowerCase();
+        const name = (cols[nameIdx] || '').trim();
+        const userKey = ((cols[emailIdx] || name) + '').toLowerCase().trim();
+        if (userKey && lv !== 'follower') {
+          allPaidBoostyUsers.add(userKey);
+        }
+
         let destId = null;
         if (lv.includes('мультурист')) destId = 'multuristy';
         else if (lv.includes('мультиплекс')) destId = 'multiplex';
         else if (lv.includes('привет')) destId = 'multprivet';
-        if (!destId) continue;
+        if (!destId || !name) continue;
 
-        const name = (cols[nameIdx] || '').trim();
-        if (!name) continue;
-        const userKey = ((cols[emailIdx] || name) + '').toLowerCase().trim();
         const prev = activeByUser.get(userKey);
         if (!prev || tierRank[destId] > tierRank[prev.destId]) {
           activeByUser.set(userKey, { name, destId });
         }
       }
+      currentData.boostyTotalPaid = allPaidBoostyUsers.size;
 
       const buckets = { multuristy: [], multiplex: [], multprivet: [] };
       for (const item of activeByUser.values()) {
@@ -1479,23 +1862,23 @@
       renderPreviewTabs();
       renderPreview();
       showStatus(
-        `Boosty загружен (на ${today}): Мультуристы — ${buckets.multuristy.length}, Мультиплекс — ${buckets.multiplex.length}, Мульт-привет — ${buckets.multprivet.length} («Сотка» и истёкшие пропущены).`,
+        `Boosty загружен (на ${today}): Мультуристы: ${buckets.multuristy.length}, Мультиплекс: ${buckets.multiplex.length}, Мульт-привет: ${buckets.multprivet.length} (Сотка и истёкшие пропущены).`,
         'ok'
       );
     });
 
-    // 2. Импорт Patreon CSV (Audience -> Relationship Manager)
+    // 2. Импорт Patreon CSV
     document.getElementById('btn-import-patreon').addEventListener('click', async () => {
       const fileInput = document.getElementById('patreon-file');
-      const mode = document.getElementById('patreon-mode').value;
-      if (!fileInput.files.length) return showStatus('Выберите CSV-файл из Patreon (Audience → Relationship Manager).', 'err');
+      const mode = getRadioValue('patreon-mode', 'merge');
+      if (!fileInput.files.length) return showStatus('Выберите CSV-файл из Patreon (Audience, Relationship Manager).', 'err');
 
       const text = await fileInput.files[0].text();
       const lines = text.split(/\r?\n/).filter(l => l.trim());
       if (lines.length < 2) return showStatus('Файл Patreon пуст.', 'err');
 
       const delim = detectCSVDelimiter(lines[0]);
-      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, ''), delim).map(h => h.toLowerCase().replace(/ /g, ' '));
+      const header = parseCSVLine(lines[0].replace(/^\uFEFF/, ''), delim).map(h => h.toLowerCase().replace(/\u00a0/g, ' '));
       const nameIdx = header.findIndex(h => h === 'имя' || h === 'name' || h.includes('patron name'));
       const tierIdx = header.findIndex(h => h === 'уровень' || h === 'tier' || h.includes('tier'));
       const statusIdx = header.findIndex(h => h.includes('статус патрона') || h.includes('patron status') || h === 'status');
@@ -1503,7 +1886,7 @@
       const freeIdx = header.findIndex(h => h.includes('бесплатное участие') || h.includes('free member'));
 
       if (nameIdx === -1) {
-        return showStatus('В файле Patreon не найдена колонка «Имя» / Name. Проверьте, что выгрузка сделана из Audience → Relationship Manager.', 'err');
+        return showStatus('В файле Patreon не найдена колонка «Имя» / Name. Проверьте, что выгрузка сделана из Relationship Manager.', 'err');
       }
 
       const buckets = { multuristy: [], multiplex: [], multprivet: [] };
@@ -1514,7 +1897,6 @@
         const name = (cols[nameIdx] || '').trim();
         if (!name) continue;
 
-        // Пропускаем бесплатных участников и неактивные подписки
         if (freeIdx !== -1) {
           const fr = (cols[freeIdx] || '').toLowerCase();
           if (fr === 'yes' || fr === 'да') { skipped++; continue; }
@@ -1551,7 +1933,7 @@
       renderPreviewTabs();
       renderPreview();
       showStatus(
-        `Patreon загружен: Мультуристы — ${buckets.multuristy.length}, Мультиплекс — ${buckets.multiplex.length}, Мульт-привет — ${buckets.multprivet.length} (пропущено неактивных/бесплатных: ${skipped}).`,
+        `Patreon загружен: Мультуристы: ${buckets.multuristy.length}, Мультиплекс: ${buckets.multiplex.length}, Мульт-привет: ${buckets.multprivet.length} (пропущено неактивных и бесплатных: ${skipped}).`,
         'ok'
       );
     });
@@ -1559,10 +1941,10 @@
     // 3. Импорт VK Донат (.xls / .xlsx / .csv)
     document.getElementById('btn-import-vk').addEventListener('click', async () => {
       const fileInput = document.getElementById('vk-file');
-      const mode = document.getElementById('vk-mode').value;
+      const mode = getRadioValue('vk-mode', 'merge');
       if (!fileInput.files.length) return showStatus('Выберите файл выгрузки VK Донат (.xls / .xlsx).', 'err');
       if (typeof XLSX === 'undefined') {
-        return showStatus('Библиотека чтения Excel (SheetJS) не загрузилась — проверьте подключение к интернету.', 'err');
+        return showStatus('Библиотека чтения Excel (SheetJS) не загрузилась. Проверьте подключение к интернету.', 'err');
       }
 
       try {
@@ -1589,8 +1971,7 @@
           const supRaw = String(r[supIdx] || '').trim().toLowerCase();
           if (!name || !supRaw || supRaw === '0') { skipped++; continue; }
 
-          // Парсим сумму: "450/мес", "3 000/год" и т.д.
-          const numMatch = supRaw.replace(/[\s ]/g, '').match(/(\d+(?:[.,]\d+)?)/);
+          const numMatch = supRaw.replace(/[\s\u00a0]/g, '').match(/(\d+(?:[.,]\d+)?)/);
           if (!numMatch) { skipped++; continue; }
           let amount = parseFloat(numMatch[1].replace(',', '.'));
           if (supRaw.includes('год') || supRaw.includes('year')) {
@@ -1598,7 +1979,7 @@
           }
 
           if (amount < 200) {
-            skipped++; // Сотка
+            skipped++;
             continue;
           } else if (amount < 380) {
             buckets.multprivet.push(name);
@@ -1621,7 +2002,7 @@
         renderPreviewTabs();
         renderPreview();
         showStatus(
-          `VK Донат загружен: Мультуристы — ${buckets.multuristy.length}, Мультиплекс — ${buckets.multiplex.length}, Мульт-привет — ${buckets.multprivet.length} (пропущено неактивных/«Сотка»: ${skipped}).`,
+          `VK Донат загружен: Мультуристы: ${buckets.multuristy.length}, Мультиплекс: ${buckets.multiplex.length}, Мульт-привет: ${buckets.multprivet.length} (пропущено неактивных и Сотки: ${skipped}).`,
           'ok'
         );
       } catch (err) {
@@ -1693,7 +2074,7 @@
     document.getElementById('rows-per-col-long').addEventListener('change', onLongRowsChange);
     document.getElementById('rows-per-col-short').addEventListener('change', onShortRowsChange);
 
-    // === Система входа по логину и паролю (PBKDF2 + AES-256-GCM, auth.json) ===
+    // === Система входа по логину и паролю (PBKDF2 + AES-256-GCM, совместима с существующим auth.json) ===
     const authOverlay = document.getElementById('auth-overlay');
     const authLoginView = document.getElementById('auth-login-view');
     const authSetupView = document.getElementById('auth-setup-view');
@@ -1814,7 +2195,6 @@
       showSetupMode();
     });
 
-    // Вход по логину и паролю
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAuthMsg();
@@ -1823,7 +2203,7 @@
       const remember = document.getElementById('login-remember').checked;
 
       if (!remoteAuthPayload) {
-        return showAuthMsg('Файл auth.json ещё не создан в репозитории. Нажмите «Первичная настройка / сменить пароль» ниже.', 'err');
+        return showAuthMsg('Файл auth.json ещё не создан в репозитории. Нажмите «Первичная настройка или смена пароля» ниже.', 'err');
       }
       try {
         showAuthMsg('Проверяю логин и пароль...', 'info');
@@ -1835,7 +2215,6 @@
       }
     });
 
-    // Первичная настройка / смена пароля -> коммитит зашифрованный auth.json в GitHub
     document.getElementById('setup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAuthMsg();
@@ -1887,23 +2266,20 @@
         }
 
         remoteAuthPayload = encrypted;
-        showAuthMsg('Готово! Логин и пароль сохранены в auth.json. Вхожу в админку...', 'ok');
+        showAuthMsg('Готово! Логин и пароль сохранены в auth.json. Вхожу в пульт...', 'ok');
         setTimeout(() => unlockAdmin(secret, true), 600);
       } catch (err) {
         showAuthMsg('Ошибка сохранения auth.json: ' + err.message, 'err');
       }
     });
 
-    // Инициализация экрана входа при открытии страницы
     (async function initAuthGate() {
-      // Проверяем, не открыта ли страница в песочнице/локально без сервера
-      const isFileOrSandbox = location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'data:' || location.protocol === 'blob:';
-      if (isFileOrSandbox) {
+      const isLocalOrSandbox = location.protocol === 'file:' || location.protocol === 'about:' || location.protocol === 'data:' || location.protocol === 'blob:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      if (isLocalOrSandbox) {
         authOverlay.classList.add('hidden');
         return;
       }
 
-      // Пробуем подтянуть auth.json рядом с admin.html
       try {
         const res = await fetch(`auth.json?v=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
@@ -1913,7 +2289,6 @@
         remoteAuthPayload = null;
       }
 
-      // Если на этом устройстве уже был успешный вход — пускаем сразу
       const savedSession = localStorage.getItem('moulture_unlocked_session') || sessionStorage.getItem('moulture_unlocked_session');
       if (savedSession) {
         try {
