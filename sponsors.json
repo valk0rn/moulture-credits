@@ -320,6 +320,544 @@
       "Marina Ivanova",
       "Michael Pishchagin",
       "melisan"
-    ]
+    ],
+    "meta": {
+      "afkthenback": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "akiranime": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "aleksandr tugunov": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "anngr": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "artem krivosheev": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "bailing baker": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "bonantonio": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "bricoleur": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "cheetamaru": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "cobaltcat": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "cosminog": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "denis ushakov": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "dmitry burmak": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "doctor eleven": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "edward lancaster": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "eraserstp": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "felion": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "gaw": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "geokorf digging geo art": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "gerbel newt": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "grafde": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "grey fox": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "hemul hemulchik": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "inspetor_gino_nt": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "ivan haustov": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "jinatar": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "joxter": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "kamil": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "kensuke": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "key bud": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "kiki fantaji": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "kinoomich": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "kirill mrcatmann": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "kudzilla": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "lars_goblin": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "liubov sychev": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "longman": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "m v.h.": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "maker 3d": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "max cher": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "maximk": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "michael rybakov": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "mike bykov": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "mikhail koulikov": {
+        "platform": "patreon",
+        "tier": "multiplex"
+      },
+      "musicien du fort": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "nikita strelnikov": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "nikolay verin": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "no name": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "oleg k.": {
+        "platform": "patreon",
+        "tier": "multprivet"
+      },
+      "p_light": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "phaelot": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "pieonear": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "privaron espada": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "reed red": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "segamega": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "sei mikoto": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "sergei surovsev": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "shinka_renko": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "syxofrykt ali": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "takumi": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "tatsuya_s": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "tvirly": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "urobarbos": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "vandal vandalovich": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "vlad kos": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "wady yeti": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "warlock": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "alex_van_gee": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "ama1701": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "anon": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "boris rusov": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "daemith": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "frhead": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "gohdan": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "kokoko": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "lulutyan": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "melan_holic": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "nk_pit": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "normapoop": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "pfomrak": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "sigillis": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "teionefive": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "tristendoroid": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "trolleway": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "uupho": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "александр бугаев": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "александр к.": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "александр лисовский": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "алексей": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "алексей басыров": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "арсений захарченко": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "арсений шамуратов": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "артемий": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "бадьяновый адмирал": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "вениамин козявкич мл.": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "виталий шадрин": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "данил булканов": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "даня анохин": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "денис степанов": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "дмитрий кустов": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "евгений": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "евгений тареев": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "игорь": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "игорь кащеев": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "иероним к.": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "капитан пирс": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "киба": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "кирилл": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "кирилл селиванов": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "ковриксан": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "максим чижов": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "светлана": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "семён костин": {
+        "platform": "boosty",
+        "tier": "multuristy"
+      },
+      "сергей чеботарев": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "станислав": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "станислав котельников": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "ясен пень": {
+        "platform": "boosty",
+        "tier": "multiplex"
+      },
+      "айрат гайнуллин": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "рик батти": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "ｍａｅｔｅｌ姫": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "deku skrab": {
+        "platform": "vk",
+        "tier": "multiplex"
+      },
+      "александр касперович": {
+        "platform": "vk",
+        "tier": "multiplex"
+      },
+      "дмитрий фадеев": {
+        "platform": "vk",
+        "tier": "multprivet"
+      },
+      "tanny tanny": {
+        "platform": "vk",
+        "tier": "multprivet"
+      },
+      "helga northernwind": {
+        "platform": "vk",
+        "tier": "multprivet"
+      },
+      "анютик степанова": {
+        "platform": "vk",
+        "tier": "multprivet"
+      },
+      "андрей лепендин": {
+        "platform": "vk",
+        "tier": "sotka"
+      },
+      "дарья марышева": {
+        "platform": "vk",
+        "tier": "sotka"
+      },
+      "nym": {
+        "platform": "patreon",
+        "tier": "multprivet"
+      },
+      "vovan": {
+        "platform": "patreon",
+        "tier": "multuristy"
+      },
+      "koni pettilä": {
+        "platform": "patreon",
+        "tier": "multiplex"
+      },
+      "marina ivanova": {
+        "platform": "patreon",
+        "tier": "multprivet"
+      },
+      "michael pishchagin": {
+        "platform": "patreon",
+        "tier": "multprivet"
+      },
+      "melisan": {
+        "platform": "patreon",
+        "tier": "multuristy"
+      }
+    }
   }
 }
