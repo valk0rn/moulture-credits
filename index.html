@@ -134,7 +134,8 @@
   <script>
     const FALLBACK_DATA = {
   "version": 1,
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-11-30",
+  "boostyTotalPaid": 119,
   "settings": {
     "baseFontSize": 34,
     "baseLineHeight": 61,
@@ -395,8 +396,8 @@
       for (let p = 0; p < pageCount; p++) {
         const pStart = start + p * (slot + gap);
         const pEnd = pStart + slot;
-        const pIn = p === 0 ? Math.min(fadeIn, slot * 0.28) : Math.min(0.45, slot * 0.22);
-        const pOut = p === pageCount - 1 ? Math.min(fadeOut, slot * 0.28) : Math.min(0.45, slot * 0.22);
+        const pIn = p === 0 ? Math.min(Math.max(fadeIn, 0.85), slot * 0.34) : Math.min(0.75, slot * 0.30);
+        const pOut = p === pageCount - 1 ? Math.min(Math.max(fadeOut, 0.85), slot * 0.34) : Math.min(0.75, slot * 0.30);
         timings.push({
           start: pStart,
           fadeIn: pIn,
@@ -478,16 +479,21 @@
       return rendered;
     }
 
+    function easeCosine(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return 0.5 - 0.5 * Math.cos(Math.PI * c);
+    }
+
     function computeOpacity(t, b) {
       const start = Number(b.start) || 0;
-      const fadeIn = Math.max(0.01, Number(b.fadeIn) || 0.8);
+      const fadeIn = Math.max(0.01, Number(b.fadeIn) || 0.9);
       const fadeOutStart = Number(b.fadeOutStart) || (start + 10);
-      const fadeOut = Math.max(0.01, Number(b.fadeOut) || 0.8);
+      const fadeOut = Math.max(0.01, Number(b.fadeOut) || 0.9);
 
       if (t < start || t > fadeOutStart + fadeOut) return 0;
-      if (t < start + fadeIn) return (t - start) / fadeIn;
+      if (t < start + fadeIn) return easeCosine((t - start) / fadeIn);
       if (t <= fadeOutStart) return 1;
-      return Math.max(0, 1 - (t - fadeOutStart) / fadeOut);
+      return easeCosine(1 - (t - fadeOutStart) / fadeOut);
     }
 
     async function loadSponsors() {
