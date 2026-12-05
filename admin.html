@@ -2585,7 +2585,10 @@
           if (name) {
             allPaidBoostyEntries.push({ name, platform: 'boosty', tier: destId || 'sotka' });
           }
-          allPaidBoostyUsers.add(userKey);
+          // Сам Boosty в своём счётчике считает только подписки с активным автопродлением (end_date === '-')
+          if (endVal === '-' || endVal === '') {
+            allPaidBoostyUsers.add(userKey);
+          }
         }
         if (!destId || !name) continue;
 
