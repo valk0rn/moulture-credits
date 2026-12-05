@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "boostyTotalPaid": 120,
   "settings": {
     "baseFontSize": 34,
@@ -50,9 +50,7 @@
         "Денис Степанов",
         "Игорь Кащеев",
         "Иероним К.",
-        "Семён Костин",
-        "Vovan",
-        "melisan"
+        "Семён Костин"
       ]
     },
     {
@@ -82,7 +80,6 @@
         "ama1701",
         "lulutyan",
         "nk_pit",
-        "trolleway",
         "Александр К.",
         "Вениамин Козявкич мл.",
         "Виталий Шадрин",
@@ -91,11 +88,7 @@
         "Евгений Тареев",
         "Капитан Пирс",
         "Кирилл Селиванов",
-        "Ясен Пень",
-        "Deku Skrab",
-        "Александр Касперович",
-        "Koni Pettilä",
-        "Mikhail Koulikov"
+        "Ясен Пень"
       ]
     },
     {
@@ -131,15 +124,7 @@
         "Сергей Чеботарев",
         "Станислав",
         "рик батти",
-        "Ｍａｅｔｅｌ姫",
-        "Дмитрий Фадеев",
-        "Tanny Tanny",
-        "Helga Northernwind",
-        "Анютик Степанова",
-        "Nym",
-        "Oleg K.",
-        "Marina Ivanova",
-        "Michael Pishchagin"
+        "Ｍａｅｔｅｌ姫"
       ]
     },
     {
@@ -306,21 +291,7 @@
       "Ясен Пень",
       "айрат гайнуллин",
       "рик батти",
-      "Ｍａｅｔｅｌ姫",
-      "Deku Skrab",
-      "Александр Касперович",
-      "Дмитрий Фадеев",
-      "Tanny Tanny",
-      "Helga Northernwind",
-      "Анютик Степанова",
-      "Андрей Лепендин",
-      "Дарья Марышева",
-      "Nym",
-      "Vovan",
-      "Koni Pettilä",
-      "Marina Ivanova",
-      "Michael Pishchagin",
-      "melisan"
+      "Ｍａｅｔｅｌ姫"
     ],
     "meta": {
       "afkthenback": {
@@ -496,8 +467,8 @@
         "tier": "multuristy"
       },
       "mikhail koulikov": {
-        "platform": "patreon",
-        "tier": "multiplex"
+        "platform": "boosty",
+        "tier": "sotka"
       },
       "musicien du fort": {
         "platform": "boosty",
@@ -516,8 +487,8 @@
         "tier": "sotka"
       },
       "oleg k.": {
-        "platform": "patreon",
-        "tier": "multprivet"
+        "platform": "boosty",
+        "tier": "sotka"
       },
       "p_light": {
         "platform": "boosty",
@@ -657,7 +628,7 @@
       },
       "trolleway": {
         "platform": "boosty",
-        "tier": "multiplex"
+        "tier": "sotka"
       },
       "uupho": {
         "platform": "boosty",
@@ -802,62 +773,6 @@
       "ｍａｅｔｅｌ姫": {
         "platform": "boosty",
         "tier": "multprivet"
-      },
-      "deku skrab": {
-        "platform": "vk",
-        "tier": "multiplex"
-      },
-      "александр касперович": {
-        "platform": "vk",
-        "tier": "multiplex"
-      },
-      "дмитрий фадеев": {
-        "platform": "vk",
-        "tier": "multprivet"
-      },
-      "tanny tanny": {
-        "platform": "vk",
-        "tier": "multprivet"
-      },
-      "helga northernwind": {
-        "platform": "vk",
-        "tier": "multprivet"
-      },
-      "анютик степанова": {
-        "platform": "vk",
-        "tier": "multprivet"
-      },
-      "андрей лепендин": {
-        "platform": "vk",
-        "tier": "sotka"
-      },
-      "дарья марышева": {
-        "platform": "vk",
-        "tier": "sotka"
-      },
-      "nym": {
-        "platform": "patreon",
-        "tier": "multprivet"
-      },
-      "vovan": {
-        "platform": "patreon",
-        "tier": "multuristy"
-      },
-      "koni pettilä": {
-        "platform": "patreon",
-        "tier": "multiplex"
-      },
-      "marina ivanova": {
-        "platform": "patreon",
-        "tier": "multprivet"
-      },
-      "michael pishchagin": {
-        "platform": "patreon",
-        "tier": "multprivet"
-      },
-      "melisan": {
-        "platform": "patreon",
-        "tier": "multuristy"
       }
     }
   }
