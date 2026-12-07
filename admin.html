@@ -813,6 +813,36 @@
     #auth-error.ok { display: block; background: var(--ok-bg); border: 1px solid rgba(4, 155, 125, 0.35); color: #6ee7c8; }
     #auth-error.info { display: block; background: var(--info-bg); border: 1px solid rgba(76, 110, 245, 0.38); color: #a5b8ff; }
 
+    /* Лаконичный блок «Навсегда в титрах» */
+    .forever-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .forever-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .forever-head h3 {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .forever-panel textarea {
+      min-height: 86px;
+      resize: vertical;
+      background: var(--surface-input);
+      line-height: 1.55;
+    }
+
     /* Секция 4: Список имён для розыгрышей книг */
     .raffle-panel {
       background: var(--surface);
@@ -1093,6 +1123,24 @@
         <span class="section-note">По одному имени или нику на строку</span>
       </div>
       <div class="blocks-grid" id="blocks-container"></div>
+
+      <div class="forever-panel">
+        <div class="forever-head">
+          <div>
+            <h3>Навсегда в титрах</h3>
+            <p class="import-desc" style="margin-top:2px;">Имена и ники, которые сохраняются в титрах при любых обновлениях выгрузок (не участвуют в розыгрыше книг и счётчике Boosty).</p>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Раздел титров для постоянных друзей">
+            <input type="radio" name="forever-tier" id="ft-multuristy" value="multuristy" checked />
+            <label for="ft-multuristy">Мультуристы</label>
+            <input type="radio" name="forever-tier" id="ft-multiplex" value="multiplex" />
+            <label for="ft-multiplex">Мультиплекс</label>
+            <input type="radio" name="forever-tier" id="ft-multprivet" value="multprivet" />
+            <label for="ft-multprivet">Мульт-привет</label>
+          </div>
+        </div>
+        <textarea id="ta-forever" placeholder="По одному имени или нику на строку..."></textarea>
+      </div>
     </section>
 
     <!-- 3. Парные эфирные мониторы 450px -->
@@ -2444,6 +2492,8 @@
         currentFileSha = payload.sha;
         const decoded = decodeURIComponent(escape(atob(payload.content.replace(/\n/g, ''))));
         currentData = JSON.parse(decoded);
+        renderForeverEditor();
+        applyForeverSponsors();
         renderEditors();
         renderRaffleEditor();
         renderPreviewTabs();
@@ -2613,6 +2663,7 @@
           : dedupe([...blk.names, ...buckets[id]]);
       });
 
+      applyForeverSponsors();
       renderEditors();
       renderPreviewTabs();
       renderPreview();
@@ -2693,6 +2744,7 @@
       });
 
       updateRaffleNames(patreonPaidEntries, mode);
+      applyForeverSponsors();
       renderEditors();
       renderPreviewTabs();
       renderPreview();
@@ -2768,6 +2820,7 @@
         });
 
         updateRaffleNames(vkPaidEntries, mode);
+        applyForeverSponsors();
         renderEditors();
         renderPreviewTabs();
         renderPreview();
@@ -3077,6 +3130,75 @@
       }
     })();
 
+    // === 4.5. «Навсегда в титрах» (не стираются при замене выгрузок, не идут в розыгрыш) ===
+    const taForever = document.getElementById('ta-forever');
+
+    function ensureForeverStore() {
+      if (!currentData.foreverSponsors || !Array.isArray(currentData.foreverSponsors.names)) {
+        currentData.foreverSponsors = { tier: 'multuristy', names: [] };
+      }
+      if (!currentData.foreverSponsors.tier) {
+        currentData.foreverSponsors.tier = 'multuristy';
+      }
+      return currentData.foreverSponsors;
+    }
+
+    function renderForeverEditor() {
+      const store = ensureForeverStore();
+      if (taForever) taForever.value = store.names.join('\n');
+      const radio = document.querySelector(`input[name="forever-tier"][value="${store.tier}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    function applyForeverSponsors() {
+      const store = ensureForeverStore();
+      const names = dedupe(store.names || []);
+      store.names = names;
+      if (!names.length) return;
+      const targetBlk = (currentData.blocks || []).find(b => b.id === store.tier) || currentData.blocks[0];
+      if (!targetBlk) return;
+      targetBlk.names = dedupe([...targetBlk.names, ...names]);
+    }
+
+    if (taForever) {
+      taForever.addEventListener('input', () => {
+        const store = ensureForeverStore();
+        const prevNames = new Set((store.names || []).map(s => s.toLowerCase()));
+        const nextNames = dedupe(parseLines(taForever.value));
+        const nextSet = new Set(nextNames.map(s => s.toLowerCase()));
+        // Если имя удалили из окошка «Навсегда в титрах», убираем его из целевого блока только если оно было там
+        const removed = [...prevNames].filter(k => !nextSet.has(k));
+        const targetBlk = (currentData.blocks || []).find(b => b.id === store.tier);
+        if (targetBlk && removed.length) {
+          targetBlk.names = targetBlk.names.filter(n => !removed.includes(n.toLowerCase()));
+        }
+        store.names = nextNames;
+        applyForeverSponsors();
+        renderEditors();
+        renderPreviewTabs();
+        renderPreview();
+      });
+    }
+
+    document.querySelectorAll('input[name="forever-tier"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const store = ensureForeverStore();
+        const oldTier = store.tier;
+        const newTier = getRadioValue('forever-tier', 'multuristy');
+        if (oldTier === newTier) return;
+        const nameSet = new Set((store.names || []).map(s => s.toLowerCase()));
+        const oldBlk = (currentData.blocks || []).find(b => b.id === oldTier);
+        if (oldBlk && nameSet.size) {
+          oldBlk.names = oldBlk.names.filter(n => !nameSet.has(n.toLowerCase()));
+        }
+        store.tier = newTier;
+        applyForeverSponsors();
+        renderEditors();
+        renderPreviewTabs();
+        renderPreview();
+      });
+    });
+
     // === 5. Список имен для розыгрышей книг + запуск randomizer.html ===
     const raffleChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('moulture_raffle') : null;
     const taRaffle = document.getElementById('ta-raffle');
@@ -3251,6 +3373,8 @@
     });
 
     // Первый рендер
+    renderForeverEditor();
+    applyForeverSponsors();
     renderEditors();
     renderRaffleEditor();
     renderPreviewTabs();
