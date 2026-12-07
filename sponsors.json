@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "boostyTotalPaid": 119,
   "settings": {
     "baseFontSize": 34,
@@ -50,7 +50,8 @@
         "Денис Степанов",
         "Игорь Кащеев",
         "Иероним К.",
-        "Семён Костин"
+        "Семён Костин",
+        "Николай SoNick Новицкий"
       ]
     },
     {
@@ -775,5 +776,11 @@
         "tier": "multprivet"
       }
     }
+  },
+  "foreverSponsors": {
+    "tier": "multuristy",
+    "names": [
+      "Николай SoNick Новицкий"
+    ]
   }
 }
