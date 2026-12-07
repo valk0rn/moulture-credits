@@ -23,6 +23,12 @@
       "glowColor": "#3b28ff",
       "glowSecondary": "#1e10a8",
       "names": [
+        "Арсений Шамуратов",
+        "Денис Степанов",
+        "Игорь Кащеев",
+        "Иероним К.",
+        "Николай Новицкий",
+        "Семён Костин",
         "Akiranime",
         "Artem Krivosheev",
         "Bailing Baker",
@@ -36,22 +42,16 @@
         "Kensuke",
         "Key Bud",
         "Kirill mrcatmann",
+        "kokoko",
         "M V.H.",
         "Mike Bykov",
         "Nikita Strelnikov",
+        "pfomrak",
         "Pieonear",
         "Privaron Espada",
         "Tatsuya_S",
-        "Warlock",
-        "kokoko",
-        "pfomrak",
         "teionefive",
-        "Арсений Шамуратов",
-        "Денис Степанов",
-        "Игорь Кащеев",
-        "Иероним К.",
-        "Семён Костин",
-        "Николай SoNick Новицкий"
+        "Warlock"
       ]
     },
     {
@@ -66,21 +66,6 @@
       "glowColor": "#ffdf1a",
       "glowSecondary": "#b88a00",
       "names": [
-        "BonAntonio",
-        "Bricoleur",
-        "Denis Ushakov",
-        "Eraserstp",
-        "Inspetor_Gino_NT",
-        "Kiki Fantaji",
-        "Kudzilla",
-        "Max Cher",
-        "MaximK",
-        "P_light",
-        "Phaelot",
-        "Tvirly",
-        "ama1701",
-        "lulutyan",
-        "nk_pit",
         "Александр К.",
         "Вениамин Козявкич мл.",
         "Виталий Шадрин",
@@ -89,7 +74,22 @@
         "Евгений Тареев",
         "Капитан Пирс",
         "Кирилл Селиванов",
-        "Ясен Пень"
+        "Ясен Пень",
+        "ama1701",
+        "BonAntonio",
+        "Bricoleur",
+        "Denis Ushakov",
+        "Eraserstp",
+        "Inspetor_Gino_NT",
+        "Kiki Fantaji",
+        "Kudzilla",
+        "lulutyan",
+        "Max Cher",
+        "MaximK",
+        "nk_pit",
+        "P_light",
+        "Phaelot",
+        "Tvirly"
       ]
     },
     {
@@ -104,28 +104,28 @@
       "glowColor": "#18d42c",
       "glowSecondary": "#0b7a17",
       "names": [
+        "Александр Лисовский",
+        "Алексей Басыров",
+        "Арсений Захарченко",
+        "Бадьяновый Адмирал",
+        "рик батти",
+        "Светлана",
+        "Сергей Чеботарев",
+        "Станислав",
+        "alex_van_gee",
+        "daemith",
         "Dmitry Burmak",
         "Felion",
         "Gaw",
         "Kamil",
         "Lars_goblin",
         "Liubov Sychev",
+        "Ｍａｅｔｅｌ姫",
+        "melan_holic",
         "Michael Rybakov",
         "Musicien du Fort",
         "Nikolay Verin",
-        "Urobarbos",
-        "alex_van_gee",
-        "daemith",
-        "melan_holic",
-        "Александр Лисовский",
-        "Алексей Басыров",
-        "Арсений Захарченко",
-        "Бадьяновый Адмирал",
-        "Светлана",
-        "Сергей Чеботарев",
-        "Станислав",
-        "рик батти",
-        "Ｍａｅｔｅｌ姫"
+        "Urobarbos"
       ]
     },
     {
@@ -780,7 +780,7 @@
   "foreverSponsors": {
     "tier": "multuristy",
     "names": [
-      "Николай SoNick Новицкий"
+      "Николай Новицкий"
     ]
   }
 }
