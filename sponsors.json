@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-24",
-  "boostyTotalPaid": 114,
+  "boostyTotalPaid": 120,
   "settings": {
     "baseFontSize": 34,
     "baseLineHeight": 61,
@@ -23,12 +23,6 @@
       "glowColor": "#3b28ff",
       "glowSecondary": "#1e10a8",
       "names": [
-        "Арсений Шамуратов",
-        "Денис Степанов",
-        "Игорь Кащеев",
-        "Иероним К.",
-        "Николай Новицкий",
-        "Семён Костин",
         "Akiranime",
         "Artem Krivosheev",
         "Cheetamaru",
@@ -41,18 +35,22 @@
         "Kensuke",
         "Key Bud",
         "Kirill mrcatmann",
-        "kokoko",
         "M V.H.",
-        "melisan",
         "Mike Bykov",
         "Nikita Strelnikov",
         "Oleg K.",
         "Pieonear",
         "Privaron Espada",
         "Tatsuya_S",
+        "Warlock",
+        "kokoko",
         "teionefive",
-        "Vovan",
-        "Warlock"
+        "Арсений Шамуратов",
+        "Денис Степанов",
+        "Игорь Кащеев",
+        "Иероним К.",
+        "Семён Костин",
+        "Николай Новицкий"
       ]
     },
     {
@@ -67,8 +65,23 @@
       "glowColor": "#ffdf1a",
       "glowSecondary": "#b88a00",
       "names": [
+        "BonAntonio",
+        "Bricoleur",
+        "Denis Ushakov",
+        "Eraserstp",
+        "Inspetor_Gino_NT",
+        "Kiki Fantaji",
+        "Kudzilla",
+        "Max Cher",
+        "MaximK",
+        "P_light",
+        "Phaelot",
+        "Tvirly",
+        "Vlad Kos",
+        "ama1701",
+        "lulutyan",
+        "nk_pit",
         "Александр К.",
-        "Александр Касперович",
         "Вениамин Козявкич мл.",
         "Виталий Шадрин",
         "Данил Булканов",
@@ -77,25 +90,8 @@
         "Капитан Пирс",
         "Кирилл Селиванов",
         "Ясен Пень",
-        "ama1701",
-        "BonAntonio",
-        "Bricoleur",
         "Deku Skrab",
-        "Denis Ushakov",
-        "Eraserstp",
-        "Inspetor_Gino_NT",
-        "Kiki Fantaji",
-        "Koni Pettilä",
-        "Kudzilla",
-        "lulutyan",
-        "Max Cher",
-        "MaximK",
-        "Mikhail Koulikov",
-        "nk_pit",
-        "P_light",
-        "Phaelot",
-        "Tvirly",
-        "Vlad Kos"
+        "Александр Касперович"
       ]
     },
     {
@@ -110,33 +106,32 @@
       "glowColor": "#18d42c",
       "glowSecondary": "#0b7a17",
       "names": [
-        "Александр Лисовский",
-        "Алексей Басыров",
-        "Анютик Степанова",
-        "Арсений Захарченко",
-        "Бадьяновый Адмирал",
-        "Дмитрий Фадеев",
-        "рик батти",
-        "Светлана",
-        "Сергей Чеботарев",
-        "Станислав",
-        "daemith",
         "Dmitry Burmak",
         "Felion",
         "Gaw",
-        "Helga Northernwind",
         "Kamil",
         "Lars_goblin",
         "Liubov Sychev",
-        "Ｍａｅｔｅｌ姫",
-        "Marina Ivanova",
-        "melan_holic",
-        "Michael Pishchagin",
         "Michael Rybakov",
         "Musicien du Fort",
         "Nikolay Verin",
+        "Urobarbos",
+        "daemith",
+        "melan_holic",
+        "Александр Лисовский",
+        "Алексей Басыров",
+        "Алексей Шепелев",
+        "Арсений Захарченко",
+        "Бадьяновый Адмирал",
+        "Светлана",
+        "Сергей Чеботарев",
+        "Станислав",
+        "рик батти",
+        "Ｍａｅｔｅｌ姫",
+        "Дмитрий Фадеев",
         "Tanny Tanny",
-        "Urobarbos"
+        "Helga Northernwind",
+        "Анютик Степанова"
       ]
     },
     {
@@ -206,6 +201,7 @@
       "Cosminog",
       "Denis Ushakov",
       "Dmitry Burmak",
+      "Dmitry693",
       "Doctor Eleven",
       "Edward Lancaster",
       "Eraserstp",
@@ -232,6 +228,8 @@
       "Longman",
       "M V.H.",
       "Maker 3D",
+      "Marina Kim",
+      "Marina S.",
       "Max Cher",
       "MaximK",
       "Michael Rybakov",
@@ -258,6 +256,7 @@
       "Vlad Kos",
       "Wady Yeti",
       "Warlock",
+      "alex86p",
       "ama1701",
       "anon",
       "boris rusov",
@@ -266,6 +265,7 @@
       "gohdan",
       "kokoko",
       "lulutyan",
+      "marabobl",
       "melan_holic",
       "nk_pit",
       "normapoop",
@@ -278,6 +278,7 @@
       "Александр Лисовский",
       "Алексей",
       "Алексей Басыров",
+      "Алексей Шепелев",
       "Арсений Захарченко",
       "Арсений Шамуратов",
       "Бадьяновый Адмирал",
@@ -296,6 +297,7 @@
       "Кирилл",
       "Кирилл Селиванов",
       "Ковриксан",
+      "Константин Тарасов",
       "Максим Чижов",
       "Светлана",
       "Семён Костин",
@@ -351,6 +353,10 @@
       "dmitry burmak": {
         "platform": "boosty",
         "tier": "multprivet"
+      },
+      "dmitry693": {
+        "platform": "boosty",
+        "tier": "sotka"
       },
       "doctor eleven": {
         "platform": "boosty",
@@ -453,6 +459,14 @@
         "tier": "multuristy"
       },
       "maker 3d": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "marina kim": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "marina s.": {
         "platform": "boosty",
         "tier": "sotka"
       },
@@ -560,6 +574,10 @@
         "platform": "boosty",
         "tier": "multuristy"
       },
+      "alex86p": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
       "ama1701": {
         "platform": "boosty",
         "tier": "multiplex"
@@ -591,6 +609,10 @@
       "lulutyan": {
         "platform": "boosty",
         "tier": "multiplex"
+      },
+      "marabobl": {
+        "platform": "boosty",
+        "tier": "sotka"
       },
       "melan_holic": {
         "platform": "boosty",
@@ -637,6 +659,10 @@
         "tier": "sotka"
       },
       "алексей басыров": {
+        "platform": "boosty",
+        "tier": "multprivet"
+      },
+      "алексей шепелев": {
         "platform": "boosty",
         "tier": "multprivet"
       },
@@ -709,6 +735,10 @@
         "tier": "multiplex"
       },
       "ковриксан": {
+        "platform": "boosty",
+        "tier": "sotka"
+      },
+      "константин тарасов": {
         "platform": "boosty",
         "tier": "sotka"
       },
